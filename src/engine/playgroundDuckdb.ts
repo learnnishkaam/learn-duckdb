@@ -1,5 +1,6 @@
 import * as duckdb from '@duckdb/duckdb-wasm';
 import { initDuckDB, QueryResult, extractArrowTable } from './duckdb';
+import { traceQuery, type QueryTraceResult } from './queryTracer';
 import { DATABASES } from '../data/databases';
 import {
   DEFAULT_DATASET_CSV,
@@ -412,5 +413,10 @@ export async function resetPlayground(): Promise<void> {
 
   // Re-seed all default tables (ecommerce_sales and store dataset)
   await seedDefaultPlaygroundTables(conn, playgroundDb!);
+}
+
+export async function tracePlaygroundQuery(sql: string): Promise<QueryTraceResult> {
+  const conn = await initPlayground();
+  return traceQuery(conn, sql);
 }
 

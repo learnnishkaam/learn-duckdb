@@ -11,8 +11,9 @@ import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
 import { ConfirmModal } from '../common/ConfirmModal';
 import { DialectCompatibility } from './DialectCompatibility';
 import { ModeSwitcher } from '../common/ModeSwitcher';
+import { QueryVisualizerBridge } from '../visualizer/QueryVisualizerBridge';
 import logoUrl from '../../assets/logo.svg';
-import { BookOpen, Sparkles, ArrowLeft, RefreshCw, ChevronRight, ChevronLeft, HelpCircle, Keyboard, Zap, RotateCcw, AlertTriangle } from 'lucide-react';
+import { BookOpen, Sparkles, ArrowLeft, RefreshCw, ChevronRight, ChevronLeft, HelpCircle, Keyboard, Zap, RotateCcw, AlertTriangle, Table2, Workflow } from 'lucide-react';
 
 interface StudioLayoutProps {
   onBackToLanding: () => void;
@@ -100,6 +101,8 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
   const [feedback, setFeedback] = useState<ValidationFeedback | null>(null);
   const [isRunning, setIsRunning] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
+  const [resultViewTab, setResultViewTab] = useState<'results' | 'visualize'>('results');
+  const [traceTrigger, setTraceTrigger] = useState(0);
   const [revealedHints, setRevealedHints] = useState<number>(0);
   const [solutionViewed, setSolutionViewed] = useState<boolean>(false);
   const [mobileTab, setMobileTab] = useState<'editor' | 'task' | 'schema'>('editor');
@@ -183,6 +186,7 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
       await switchDatabase(currentExercise.db);
       const res = await executeQuery(editorSql.trim());
       setQueryResult(res);
+      setTraceTrigger(prev => prev + 1);
     } catch (err: any) {
       setFeedback({
         pass: false,
@@ -816,14 +820,56 @@ export const StudioLayout: React.FC<StudioLayoutProps> = ({
                 isRunning={isRunning}
               />
 
-              {/* Live Results Table & Validation feedback */}
-              <div ref={resultsRef} className="w-full">
-                <ResultsTable
-                  result={queryResult}
-                  feedback={feedback}
-                  onNextExercise={handleNext}
-                  hasNextExercise={hasNext}
-                />
+              {/* Live Results Table & Interactive Svelte Query Visualizer */}
+              <div ref={resultsRef} className="w-full space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="inline-flex border-2 border-ink bg-white p-0.5 shadow-brutal-xs" role="tablist" aria-label="Output Mode">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={resultViewTab === 'results'}
+                      onClick={() => setResultViewTab('results')}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-extrabold transition-colors cursor-pointer ${
+                        resultViewTab === 'results'
+                          ? 'bg-duck text-ink border border-ink'
+                          : 'text-ink-muted hover:text-ink hover:bg-slate-100'
+                      }`}
+                    >
+                      <Table2 size={13} />
+                      <span>Results</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={resultViewTab === 'visualize'}
+                      onClick={() => setResultViewTab('visualize')}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-extrabold transition-colors cursor-pointer ${
+                        resultViewTab === 'visualize'
+                          ? 'bg-duck text-ink border border-ink'
+                          : 'text-ink-muted hover:text-ink hover:bg-slate-100'
+                      }`}
+                    >
+                      <Workflow size={13} />
+                      <span>Visualize</span>
+                    </button>
+                  </div>
+                </div>
+
+                {resultViewTab === 'results' ? (
+                  <ResultsTable
+                    result={queryResult}
+                    feedback={feedback}
+                    onNextExercise={handleNext}
+                    hasNextExercise={hasNext}
+                  />
+                ) : (
+                  <QueryVisualizerBridge
+                    sql={editorSql}
+                    mode="studio"
+                    databaseKey={currentExercise.db}
+                    traceTrigger={traceTrigger}
+                  />
+                )}
               </div>
             </div>
           </div>

@@ -3,6 +3,7 @@ import duckdbWasmMvp from '@duckdb/duckdb-wasm/dist/duckdb-mvp.wasm?url';
 import duckdbWorkerMvp from '@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js?url';
 import * as arrow from 'apache-arrow';
 import { DATABASES } from '../data/databases';
+import { traceQuery, type QueryTraceResult } from './queryTracer';
 
 export interface QueryResult {
   columns: string[];
@@ -334,5 +335,10 @@ export async function executeQuery(sql: string): Promise<QueryResult> {
     executionTimeMs,
     rowCount: rows.length,
   };
+}
+
+export async function traceStudioQuery(sql: string): Promise<QueryTraceResult> {
+  const { conn } = await initDuckDB();
+  return traceQuery(conn, sql);
 }
 

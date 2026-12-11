@@ -16,6 +16,7 @@ import { PlaygroundSchemaExplorer } from './PlaygroundSchemaExplorer';
 import { KeyboardShortcutsModal } from '../studio/KeyboardShortcutsModal';
 import { ConfirmModal } from '../common/ConfirmModal';
 import { ModeSwitcher } from '../common/ModeSwitcher';
+import { QueryVisualizerBridge } from '../visualizer/QueryVisualizerBridge';
 import logoUrl from '../../assets/logo.svg';
 import { BuyMeACoffeeIcon } from '../common/BrandIcons';
 import {
@@ -23,6 +24,8 @@ import {
   RefreshCw,
   Keyboard,
   Zap,
+  Table2,
+  Workflow,
 } from 'lucide-react';
 
 interface PlaygroundLayoutProps {
@@ -66,6 +69,8 @@ export const PlaygroundLayout: React.FC<PlaygroundLayoutProps> = ({
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const [isRunning, setIsRunning] = useState(false);
+  const [resultViewTab, setResultViewTab] = useState<'results' | 'visualize'>('results');
+  const [traceTrigger, setTraceTrigger] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [mobileTab, setMobileTab] = useState<'editor' | 'tables' | 'tips'>('editor');
@@ -115,6 +120,7 @@ export const PlaygroundLayout: React.FC<PlaygroundLayoutProps> = ({
     try {
       const res = await executePlaygroundQuery(trimmed);
       setQueryResult(res);
+      setTraceTrigger(prev => prev + 1);
 
       // If user executed DDL (CREATE, DROP, ALTER), refresh tables schema
       if (/^(CREATE|DROP|ALTER)\b/i.test(trimmed)) {
@@ -444,12 +450,54 @@ export const PlaygroundLayout: React.FC<PlaygroundLayoutProps> = ({
               isPlayground={true}
             />
 
-            {/* Live Results Table */}
-            <div ref={resultsRef} className="w-full">
-              <ResultsTable
-                result={queryResult}
-                feedback={null}
-              />
+            {/* Live Results Table & Interactive Svelte Query Visualizer */}
+            <div ref={resultsRef} className="w-full space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="inline-flex border-2 border-ink bg-white p-0.5 shadow-brutal-xs" role="tablist" aria-label="Output Mode">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={resultViewTab === 'results'}
+                    onClick={() => setResultViewTab('results')}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-extrabold transition-colors cursor-pointer ${
+                      resultViewTab === 'results'
+                        ? 'bg-duck text-ink border border-ink'
+                        : 'text-ink-muted hover:text-ink hover:bg-slate-100'
+                    }`}
+                  >
+                    <Table2 size={13} />
+                    <span>Results</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={resultViewTab === 'visualize'}
+                    onClick={() => setResultViewTab('visualize')}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-extrabold transition-colors cursor-pointer ${
+                      resultViewTab === 'visualize'
+                        ? 'bg-duck text-ink border border-ink'
+                        : 'text-ink-muted hover:text-ink hover:bg-slate-100'
+                    }`}
+                  >
+                    <Workflow size={13} />
+                    <span>Visualize</span>
+                  </button>
+                </div>
+              </div>
+
+              {resultViewTab === 'results' ? (
+                <ResultsTable
+                  result={queryResult}
+                  feedback={null}
+                />
+              ) : (
+                <QueryVisualizerBridge
+                  sql={editorSql}
+                  mode="playground"
+                  databaseKey={`pg_${tables.length}`}
+                  traceTrigger={traceTrigger}
+                />
+              )}
             </div>
           </div>
         </div>
