@@ -1,0 +1,84 @@
+name: Bug Report
+description: Report a bug, crash, wrong exercise check, or UI glitch in Learn DuckDB
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Fill out the details below so we can reproduce and fix it quickly.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did the bug happen?
+      options:
+        - Practice Studio / Exercises
+        - Interactive Query Visualizer
+        - SQL Playground / File Upload
+        - DuckDB Cheat Sheet / SQL Mind Map
+        - Landing Page
+        - Android App (APK / F-Droid)
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform & Browser
+      options:
+        - Desktop — Chrome / Edge / Brave
+        - Desktop — Firefox
+        - Desktop — Safari
+        - Mobile Browser (Android / iOS)
+        - Android App (Capacitor / F-Droid)
+        - Local Development
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear summary of the bug.
+      placeholder: Describe what went wrong...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can we trigger this bug?
+      placeholder: |
+        1. Open...
+        2. Run or click...
+        3. See error...
+    validations:
+      required: true
+
+  - type: textarea
+    id: sql
+    attributes:
+      label: SQL query or exercise ID (if applicable)
+      description: Paste the SQL query, exercise number, or file type (CSV/JSON/Parquet) involved.
+      render: sql
+    validations:
+      required: false
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen instead?
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots or console errors
+      description: Drag and drop screenshots here, or paste any browser DevTools error messages.
+    validations:
+      required: false

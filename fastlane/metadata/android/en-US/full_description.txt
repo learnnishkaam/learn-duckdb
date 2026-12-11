@@ -2,8 +2,9 @@ Learn DuckDB is an interactive, privacy-first SQL learning environment and analy
 
 Features:
 • 100% In-Browser & Local Execution: Powered by DuckDB-Wasm running directly in your device environment. Zero server roundtrips, zero telemetry, and complete privacy.
-• Step-by-Step Interactive Curriculum: Learn SQL from basics (SELECT, WHERE, aggregations) to advanced analytics (Window Functions, CTEs, Anti-Joins, Qualify, and Pivot).
-• Real-time Query Validator: Instant feedback, automatic syntax formatting, and intelligent query hints.
-• Playground Sandbox: Run custom queries on sample datasets or load your own data tables.
+• Step-by-Step Interactive Curriculum: Learn SQL from basics (SELECT, WHERE, aggregations) to advanced analytics (Window Functions, CTEs, Anti-Joins, Qualify, and Pivot) across 151 exercises.
+• Interactive Query Visualizer: Watch rows flow, filter, join, and aggregate step-by-step across tables with live linking threads, playback controls, and touch zoom.
+• DuckDB Cheat Sheet & SQL Mind Map: Search 66+ analytical functions and explore DQL, DDL, DML, Regex, Dates, and Window clauses on an interactive mind map.
+• Playground Sandbox: Run custom queries on sample datasets or load your own CSV, JSON, and Parquet files.
 • Clean, Responsive Interface: Optimized for mobile phones, tablets, and desktop displays.
-• Completely Open Source: Licensed under MIT with zero ads or tracking.
+• Completely Open Source: Licensed under GPLv3+ with zero ads or tracking.

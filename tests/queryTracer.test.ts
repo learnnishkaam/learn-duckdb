@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import * as duckdb from '@duckdb/duckdb-wasm/dist/duckdb-node-blocking.cjs';
 import * as path from 'path';
 import { traceQuery } from '../src/engine/queryTracer';
-import { compileStepToScene } from '../src/svelte/visualizer/sceneLayout';
+import { compileStepToScene } from '../src/components/visualizer/sceneLayout';
 
 describe('Interactive Query Tracer & Scene Layout Engine', () => {
   let conn: any;
@@ -72,13 +72,19 @@ describe('Interactive Query Tracer & Scene Layout Engine', () => {
     expect(selectStep.sourceTables[1].highlightedColumns).toEqual(['id', 'total']);
     expect(selectStep.resultColTones).toEqual(['a', 'b', 'b']);
 
-    // Verify Table A -> result cords are hoverOnly so they never cross over Table B text
+    // Verify Table A -> result cords are hoverOnly so they never cross over Table B text,
+    // while ALL Table B (rightmost) -> result cords are visible by default (no 8-row cutoff)
     const selectScene = compileStepToScene(selectStep);
     const tableATraceLinks = selectScene.links.filter(
       l => l.kind === 'trace' && l.fromKey.startsWith('row:c:')
     );
+    const tableBTraceLinks = selectScene.links.filter(
+      l => l.kind === 'trace' && l.fromKey.startsWith('row:o:')
+    );
     expect(tableATraceLinks.length).toBeGreaterThan(0);
     expect(tableATraceLinks.every(l => l.hoverOnly)).toBe(true);
+    expect(tableBTraceLinks.length).toBeGreaterThan(0);
+    expect(tableBTraceLinks.every(l => !l.hoverOnly)).toBe(true);
 
     const left = await traceQuery(
       conn,

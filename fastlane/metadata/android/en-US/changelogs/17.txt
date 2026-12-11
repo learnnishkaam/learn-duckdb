@@ -1,0 +1,5 @@
+- Full Svelte 5 rewrite for faster startup, smoother navigation, and a smaller bundle.
+- Interactive SQL Query Visualizer: Watch rows flow through FROM, JOIN, WHERE, GROUP BY, and SELECT with step playback and pinch-to-zoom.
+- Interactive SQL & DuckDB Mind Map: Explore DQL, DDL, DML, Regex, Dates, and Window clauses visually in the Cheat Sheet.
+- Improved mobile layouts with touch zoom and fullscreen canvas mode.
+- Updated Learn DuckDB app icon and splash screens.

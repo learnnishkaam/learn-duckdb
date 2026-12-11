@@ -101,7 +101,7 @@ describe('Application Sanity & Health Checks', () => {
       expect(html).toContain('width=device-width');
       expect(html).toContain('viewport-fit=cover');
       expect(html).toContain('id="root"');
-      expect(html).toContain('/src/main.tsx');
+      expect(html).toContain('/src/main.ts');
     });
 
     it('should have custom screens config in tailwind.config.js for mobile phones', () => {
@@ -161,7 +161,7 @@ describe('Application Sanity & Health Checks', () => {
 
   describe('Navigation & UI Interaction Sanity', () => {
     it('should configure ModeSwitcher for instant mode selection with the active brutalist indicator', () => {
-      const modeSwitcherPath = path.join(rootDir, 'src/components/common/ModeSwitcher.tsx');
+      const modeSwitcherPath = path.join(rootDir, 'src/components/common/ModeSwitcher.svelte');
       expect(fs.existsSync(modeSwitcherPath)).toBe(true);
 
       const content = fs.readFileSync(modeSwitcherPath, 'utf8');
@@ -169,7 +169,7 @@ describe('Application Sanity & Health Checks', () => {
     });
 
     it('should configure CurriculumSidebar with consistent container.scrollBy on module toggle', () => {
-      const sidebarPath = path.join(rootDir, 'src/components/studio/CurriculumSidebar.tsx');
+      const sidebarPath = path.join(rootDir, 'src/components/studio/CurriculumSidebar.svelte');
       expect(fs.existsSync(sidebarPath)).toBe(true);
 
       const content = fs.readFileSync(sidebarPath, 'utf8');
@@ -180,10 +180,10 @@ describe('Application Sanity & Health Checks', () => {
       const logoAssetPath = path.join(rootDir, 'src/assets/logo.svg');
       expect(fs.existsSync(logoAssetPath)).toBe(true);
 
-      const landingPath = path.join(rootDir, 'src/components/landing/LandingPage.tsx');
-      const cheatSheetPath = path.join(rootDir, 'src/components/cheatsheet/CheatSheetPage.tsx');
-      const playgroundPath = path.join(rootDir, 'src/components/playground/PlaygroundLayout.tsx');
-      const studioPath = path.join(rootDir, 'src/components/studio/StudioLayout.tsx');
+      const landingPath = path.join(rootDir, 'src/components/landing/LandingPage.svelte');
+      const cheatSheetPath = path.join(rootDir, 'src/components/cheatsheet/CheatSheetPage.svelte');
+      const playgroundPath = path.join(rootDir, 'src/components/playground/PlaygroundLayout.svelte');
+      const studioPath = path.join(rootDir, 'src/components/studio/StudioLayout.svelte');
 
       for (const p of [landingPath, cheatSheetPath, playgroundPath, studioPath]) {
         const fileContent = fs.readFileSync(p, 'utf8');
@@ -192,14 +192,14 @@ describe('Application Sanity & Health Checks', () => {
       }
 
       const landingContent = fs.readFileSync(landingPath, 'utf8');
-      expect(landingContent).toContain('v2.1.1 WASM');
+      expect(landingContent).toContain('v3.0.0 WASM');
 
       const cheatContent = fs.readFileSync(cheatSheetPath, 'utf8');
-      expect(cheatContent).toContain('v2.1.1 Reference');
+      expect(cheatContent).toContain('v3.0.0 Reference');
     });
 
     it('should render active views directly without hidden visitedViews white-screen regression', () => {
-      const appPath = path.join(rootDir, 'src/App.tsx');
+      const appPath = path.join(rootDir, 'src/App.svelte');
       expect(fs.existsSync(appPath)).toBe(true);
 
       const appContent = fs.readFileSync(appPath, 'utf8');

@@ -1,11 +1,10 @@
 import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 
 // https://vitejs.dev/config/
 export default defineConfig({
   base: './',
-  plugins: [react(), svelte()],
+  plugins: [svelte()],
   server: {
     headers: {
       'Cross-Origin-Opener-Policy': 'same-origin',
@@ -24,13 +23,18 @@ export default defineConfig({
       output: {
         manualChunks: {
           'vendor-duckdb': ['@duckdb/duckdb-wasm', 'apache-arrow'],
-          'vendor-codemirror': ['@uiw/react-codemirror', '@codemirror/lang-sql', '@codemirror/theme-one-dark'],
-          'vendor-react': ['react', 'react-dom'],
+          'vendor-codemirror': [
+            'codemirror',
+            '@codemirror/view',
+            '@codemirror/state',
+            '@codemirror/lang-sql',
+            '@codemirror/theme-one-dark',
+          ],
         },
       },
     },
   },
   optimizeDeps: {
-    exclude: ['@duckdb/duckdb-wasm'],
+    exclude: ['@duckdb/duckdb-wasm', '@lucide/svelte', 'svelte'],
   },
 });

@@ -1,0 +1,49 @@
+name: Feature Request
+description: Suggest a new feature, SQL exercise, visualizer improvement, or cheat sheet addition
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea to make Learn DuckDB better? Share the details below.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Exercises & Curriculum
+        - Interactive Query Visualizer
+        - SQL Playground
+        - DuckDB Cheat Sheet & SQL Mind Map
+        - UI / Mobile Experience
+        - Android App
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem or learning need does this address?
+      description: Explain what you're trying to do or what feels missing today.
+      placeholder: I wish Learn DuckDB could...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe how you'd like this feature to work.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Examples, mockups, or references
+      description: Add any screenshots, SQL examples, or inspiration links.
+    validations:
+      required: false
