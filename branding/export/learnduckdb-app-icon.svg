@@ -1,17 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>Learn DuckDB Logo</title><rect width="256" height="256" rx="57.6" fill="#FFF000"/><g transform="translate(-7.42 -7.42) scale(1.058)">
-  
-  <!-- Background offset shadow -->
-  <rect x="38" y="38" width="188" height="188" rx="36" fill="#18181B"/>
-  <!-- Main Badge Face (DuckDB Yellow) -->
-  <rect x="30" y="30" width="188" height="188" rx="36" fill="#FFF000" stroke="#18181B" stroke-width="12"/>
-  <!-- Centered Duck Head -->
-  <circle cx="108" cy="124" r="44" fill="#18181B"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Learn DuckDB App Icon">
+  <title>Learn DuckDB App Icon</title>
+  <rect width="256" height="256" fill="#FFF000"/>
+  <!-- Centered Duck Head (Borderless) -->
+  <circle cx="106" cy="128" r="56" fill="#18181B"/>
   <!-- Eye -->
-  <circle cx="96" cy="115" r="9" fill="#FFF000"/>
+  <circle cx="91" cy="116" r="11.5" fill="#FFF000"/>
   <!-- Bold Beak -->
-  <path fill="#FF9900" stroke="#18181B" stroke-width="9" stroke-linejoin="round" d="
-    M 143 115
-    L 187 126
-    L 140 143 Z
+  <path fill="#FF9900" stroke="#18181B" stroke-width="11" stroke-linejoin="round" d="
+    M 151 116
+    L 206 130
+    L 147 152 Z
   "/>
-</g></svg>
+</svg>

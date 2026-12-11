@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Learn DuckDB Mark">
+  <title>Learn DuckDB Duck Mark</title>
+  <!-- Transparent background for Android Adaptive Icon Foreground & Splash Icon -->
+  <circle cx="106" cy="128" r="56" fill="#18181B"/>
+  <circle cx="91" cy="116" r="11.5" fill="#FFF000"/>
+  <path fill="#FF9900" stroke="#18181B" stroke-width="11" stroke-linejoin="round" d="
+    M 151 116
+    L 206 130
+    L 147 152 Z
+  "/>
+</svg>
