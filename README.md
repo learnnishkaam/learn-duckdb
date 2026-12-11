@@ -5,11 +5,12 @@
 <h1 align="center">Learn Duckdb</h1>
 
 <p align="center">
-  An interactive, browser-based SQL tutorial and practice studio powered by DuckDB-Wasm.
+  An interactive, browser-based SQL studio, query visualizer, and DuckDB reference powered by Svelte 5 and DuckDB-Wasm.
 </p>
 
 <p align="center">
   <a href="https://github.com/learnnishkaam/learn-duckdb/releases/latest"><img src="https://img.shields.io/badge/version-3.0.0-FFF000.svg?style=flat-square&labelColor=18181B&color=FFF000" alt="Version 3.0.0" /></a>
+  <a href="https://svelte.dev"><img src="https://img.shields.io/badge/Svelte-5-FF3E00.svg?style=flat-square&labelColor=18181B" alt="Svelte 5" /></a>
   <a href="https://duckdb.org"><img src="https://img.shields.io/badge/engine-DuckDB--Wasm-FFF000.svg?style=flat-square&labelColor=18181B&color=FFF000" alt="DuckDB-Wasm" /></a>
   <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-5-3178C6.svg?style=flat-square&labelColor=18181B" alt="TypeScript 5" /></a>
   <a href="https://vitest.dev"><img src="https://img.shields.io/badge/tests-127%20passed-16A34A.svg?style=flat-square&labelColor=18181B" alt="127 Tests Passed" /></a>
@@ -17,6 +18,7 @@
 </p>
 
 <p align="center">
+  <a href="https://learnnishkaam.github.io/learn-duckdb/">Live Web App</a> &bull;
   <a href="#overview">Overview</a> &bull;
   <a href="#features">Features</a> &bull;
   <a href="#architecture">Architecture</a> &bull;
@@ -31,37 +33,41 @@
 
 ## Overview
 
-Learn Duckdb runs 151 analytical SQL exercises directly inside your browser. Because the engine runs as WebAssembly inside a dedicated Web Worker, queries execute locally without network roundtrips, backend servers, or account registration. Your queries and local database state never leave your machine.
+Learn Duckdb runs 151 analytical SQL exercises, a live query visualizer, a file-backed SQL playground, and an interactive DuckDB reference directly inside your browser or Android device. DuckDB executes as WebAssembly inside a dedicated Web Worker with no backend server, no account wall, and no telemetry. Your queries and local files stay on your machine.
 
-> Looking for the terminal version? The Python Textual TUI edition is maintained on the [`cli`](https://github.com/learnnishkaam/learn-duckdb/tree/cli) branch.
+- **Web App:** [learnnishkaam.github.io/learn-duckdb](https://learnnishkaam.github.io/learn-duckdb/)
+- **Android APK:** Available on [GitHub Releases](https://github.com/learnnishkaam/learn-duckdb/releases/latest) (packaged via Capacitor)
+- **Terminal TUI:** The Python Textual edition lives on the [`cli`](https://github.com/learnnishkaam/learn-duckdb/tree/cli) branch
 
 ---
 
 ## Features
 
-- **151 exercises across 18 modules:** Covers basic projections, joins, aggregation, subqueries, window functions, and recursive CTEs.
-- **Interactive DuckDB Cheat Sheet:** Searchable reference for DuckDB superpowers (`COLUMNS()`, `LATERAL`, `bar()`, List Comprehension, `MERGE INTO`, `ASOF JOIN`), Data Types, CLI commands, Pragmas, and official Extensions with one-click sandbox testing.
-- **Modern analytical SQL:** Practice modern clauses native to DuckDB, including `GROUP BY ALL`, `SELECT * EXCLUDE`, `SELECT * REPLACE`, and `QUALIFY`.
-- **Sub-millisecond local validation:** Compares query output against reference tables using typed comparisons, floating-point tolerance, and sorted row matching.
-- **Interactive schema inspector:** Browse database tables, column data types, and primary key constraints with one-click data previews.
-- **Offline persistence:** Saves exercise completion status, editor drafts, and active databases to local storage.
-- **Keyboard-driven editor:** Built with CodeMirror 6, featuring vim-friendly navigation, quick-run shortcuts, and syntax highlighting.
+- **151 exercises across 18 modules:** Progress from basic `SELECT` projections through multi-table joins, aggregations, subqueries, window functions, DDL/DML, and recursive CTEs.
+- **Interactive SQL Query Visualizer:** Watch rows move across tables step by step through `FROM`, `JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, and `SELECT`. Includes playback controls (`Start`, `Rewind`, step arrows, `End`), row-lineage tracing on hover or tap, fullscreen mode, and pinch-to-zoom on mobile.
+- **Interactive DuckDB Cheat Sheet & SQL Mind Map:** Search 66+ analytical functions, DuckDB superpowers (`COLUMNS()`, `LATERAL`, `bar()`, list comprehensions, `MERGE INTO`, `ASOF JOIN`), format specifiers, data types, CLI commands, and extensions—or switch to the interactive SQL Mind Map to browse DQL, DDL, DML, Regex, Dates, Window, and Nested clauses visually.
+- **SQL Playground with local file uploads:** Query preloaded schemas or drop in local CSV, TSV, JSON, and Parquet files. The Result Explorer handles 64-bit `BIGINT` values, displays column type badges (`BIGINT`, `STRUCT`, `LIST`), and opens nested JSON values in a copyable modal inspector.
+- **Modern analytical SQL:** Practice clauses native to DuckDB and cloud warehouses, including `GROUP BY ALL`, `SELECT * EXCLUDE`, `SELECT * REPLACE`, and `QUALIFY`.
+- **Fast local validation:** Checks query output against reference tables with typed comparisons, floating-point tolerance, and deterministic row matching.
+- **Offline-ready Svelte 5 + Android app:** Rebuilt on Svelte 5 with self-hosted fonts, local storage persistence for drafts and progress, and Capacitor Android packaging with native back-gesture support.
+- **Keyboard-driven CodeMirror 6 editor:** Schema-aware SQL highlighting, formatting, and quick-run shortcuts.
 
 ---
 
 ## Architecture
 
-The application runs entirely on client hardware. The main UI thread communicates with DuckDB-Wasm over an asynchronous Web Worker bridge, receiving query results as Apache Arrow record batches.
+Everything runs on client hardware. The Svelte 5 UI talks to `@duckdb/duckdb-wasm` over an asynchronous Web Worker bridge and reads query output as Apache Arrow record batches.
 
 ```text
 +-----------------------------------------------------------------------+
-|                             Browser tab                               |
+|                       Browser / Capacitor WebView                     |
 |                                                                       |
 |   +--------------------------+         +--------------------------+   |
-|   |    Landing page view     |         |   Practice studio view   |   |
-|   |  - Sandbox runner        |         |  - CodeMirror 6 editor   |   |
-|   |  - Syllabus browser      |<------->|  - Schema tree explorer  |   |
-|   |  - Architecture docs     |         |  - Arrow results grid    |   |
+|   |   Studio & Playground    |         |  Cheat Sheet & Mind Map  |   |
+|   |  - CodeMirror 6 editor   |         |  - 66+ live SQL cards    |   |
+|   |  - Live Query Visualizer |<------->|  - Interactive SVG tree  |   |
+|   |  - Arrow results grid    |         |  - Format & type drawers |   |
+|   |  - CSV/JSON/Parquet VFS  |         |  - One-click live test   |   |
 |   +------------+-------------+         +------------+-------------+   |
 |                |                                    |                 |
 |                +-----------------+------------------+                 |
@@ -82,7 +88,7 @@ The application runs entirely on client hardware. The main UI thread communicate
 |                                  v                                    |
 |                +------------------------------------+                 |
 |                |     Apache Arrow RecordBatches     |                 |
-|                |    (Zero-copy browser results)     |                 |
+|                |    (Typed client-side results)     |                 |
 |                +------------------------------------+                 |
 +-----------------------------------------------------------------------+
 ```
@@ -93,7 +99,7 @@ The application runs entirely on client hardware. The main UI thread communicate
 
 | Property | SQLite (in-browser) | PostgreSQL (hosted container) | Learn Duckdb (DuckDB-Wasm) |
 |---|---|---|---|
-| Execution site | Browser (sql.js) | Remote cloud server | Browser (Web Worker) |
+| Execution site | Browser (sql.js) | Remote cloud server | Browser / Android WebView (Web Worker) |
 | Typical query latency | 5 to 15 ms | 150 to 800 ms (network roundtrip) | Under 2 ms |
 | Processing model | Row-oriented | Row and columnar via extensions | Vectorized columnar OLAP |
 | `GROUP BY ALL` | No | No | Supported |
@@ -105,11 +111,11 @@ The application runs entirely on client hardware. The main UI thread communicate
 
 ## DuckDB analytical syntax
 
-DuckDB includes several syntax additions that simplify common analytical queries.
+DuckDB adds concise analytical syntax that removes repetitive boilerplate from SQL queries.
 
 ### 1. Group by all
 
-The `GROUP BY ALL` clause automatically infers every non-aggregate column in your select list, eliminating repetitive column declarations:
+`GROUP BY ALL` infers every non-aggregate column in your `SELECT` list so you do not have to repeat column names:
 
 ```sql
 SELECT
@@ -124,7 +130,7 @@ GROUP BY ALL;
 
 ### 2. Exclude specific columns
 
-`SELECT * EXCLUDE` selects all columns while omitting specific fields:
+`SELECT * EXCLUDE` returns every column except the ones you list:
 
 ```sql
 SELECT * EXCLUDE (email, password_hash)
@@ -133,7 +139,7 @@ FROM customers;
 
 ### 3. Replace columns inline
 
-`SELECT * REPLACE` updates specific columns inline without having to write out the full list of remaining fields:
+`SELECT * REPLACE` transforms specific columns inline without rewriting the rest of the column list:
 
 ```sql
 SELECT * REPLACE (price * 1.20 AS price)
@@ -142,7 +148,7 @@ FROM products;
 
 ### 4. Filter window calculations with QUALIFY
 
-The `QUALIFY` clause filters window function results directly, removing the need for wrapper subqueries:
+`QUALIFY` filters window function results directly inside the main query block instead of wrapping the query in a CTE or subquery:
 
 ```sql
 SELECT name, category, price
@@ -154,7 +160,7 @@ QUALIFY ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC) = 1;
 
 ## Curriculum
 
-The curriculum spans 18 progressive modules containing 151 practical exercises.
+The curriculum spans 18 progressive modules with 151 exercises.
 
 <details open>
 <summary><b>View complete syllabus breakdown</b></summary>
@@ -190,15 +196,18 @@ The curriculum spans 18 progressive modules containing 151 practical exercises.
 
 | Key combination | Action | Scope |
 |---|---|---|
-| `Ctrl + Enter` or `Cmd + Enter` | Run query and verify answer | SQL editor |
-| `Alt + N` or `Alt + Right` | Advance to next exercise | Global |
-| `Alt + P` or `Alt + Left` | Return to previous exercise | Global |
+| `Shift + Enter` | Run query | SQL editor |
+| `Ctrl + Enter` or `Cmd + Enter` | Check exercise answer | SQL editor |
+| `Alt + F` | Format SQL | SQL editor |
+| `Alt + N` or `Alt + Right` | Advance to next exercise | Studio |
+| `Alt + P` or `Alt + Left` | Return to previous exercise | Studio |
+| `/` | Focus Cheat Sheet search | Cheat Sheet |
 
 ---
 
 ## Local development
 
-The project uses Node.js and npm with [fnm](https://github.com/Schniz/fnm) via `.node-version` for pinned toolchain versions.
+The project uses Node.js 22 and npm with [fnm](https://github.com/Schniz/fnm) via `.node-version` for pinned toolchain versions.
 
 ```bash
 # 1. Clone the repository
@@ -211,11 +220,14 @@ npm install
 # 3. Start local development server
 npm run dev
 
-# 4. Run the test suite
+# 4. Run the test suite (127 tests across 16 files)
 npm test
 
-# 5. Build for production
+# 5. Type-check and build for production
 npm run build
+
+# 6. Build and sync the Capacitor Android project
+npm run cap:sync
 ```
 
 ---
