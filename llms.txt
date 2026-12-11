@@ -1,19 +1,21 @@
 # learn-duckdb
 
-> The complete, interactive SQL learning platform and DuckDB reference powered by DuckDB-Wasm and modern Neo-Brutalist UI.
+> Interactive browser-based SQL learning studio, live query visualizer, and DuckDB reference built with Svelte 5, DuckDB-Wasm, and Capacitor Android.
 
-learn-duckdb is an open-source, client-side SQL learning environment and reference suite. It runs DuckDB directly inside the browser using WebAssembly (`@duckdb/duckdb-wasm`) and Apache Arrow, offering 151 interactive challenges, live SQL query visualization, a freeform data playground, and an exhaustive DuckDB v3.0 analytical cheat sheet with an interactive SQL mind map and live in-browser execution.
+learn-duckdb (v3.0.0) is an open-source, client-side SQL studio and analytical reference. It runs `@duckdb/duckdb-wasm` inside a dedicated browser Web Worker and reads query results through Apache Arrow, with zero backend servers, zero accounts, and zero telemetry.
 
-## Quick Start & Web Access
+## Quick Start & Access
 
 - Live Web Application: https://learnnishkaam.github.io/learn-duckdb/
-- Cheat Sheet Direct Reference: https://learnnishkaam.github.io/learn-duckdb/#cheatsheet
+- Practice Studio: https://learnnishkaam.github.io/learn-duckdb/#studio
 - Interactive SQL Playground: https://learnnishkaam.github.io/learn-duckdb/#playground
-- Terminal TUI (Zero Install via uvx):
+- Cheat Sheet & SQL Mind Map: https://learnnishkaam.github.io/learn-duckdb/#cheatsheet
+- Android APK Releases: https://github.com/learnnishkaam/learn-duckdb/releases/latest
+- Terminal TUI (`cli` branch):
   ```bash
-  uvx --from git+https://github.com/learnnishkaam/learn-duckdb.git learn-duckdb
+  uvx --from git+https://github.com/learnnishkaam/learn-duckdb.git@cli learn-duckdb
   ```
-- Local Web Development:
+- Local Web Development (Node 22 via `.node-version` / `fnm`):
   ```bash
   git clone https://github.com/learnnishkaam/learn-duckdb.git
   cd learn-duckdb
@@ -21,79 +23,79 @@ learn-duckdb is an open-source, client-side SQL learning environment and referen
   npm run dev
   ```
 
-## Key Capabilities
+## Core Capabilities
 
 1. **In-Browser DuckDB-Wasm Engine**:
-   - Executes queries in an in-memory client-side DuckDB database with zero telemetry and 100% privacy.
-   - Zero cloud compute costs, sub-millisecond latency, and instant database hydration.
+   - Executes analytical SQL locally inside an in-memory Web Worker (`@duckdb/duckdb-wasm` v1.29.0) with sub-millisecond query latency.
+   - Serializes query outputs via `apache-arrow` v18.1.0, including safe handling of 64-bit `BIGINT` / `HUGEINT`, `STRUCT`, `LIST`, and nested JSON columns.
 
-2. **151 Interactive Challenges Across 12 Modules**:
-   - Evaluated on result set schema and returned records (data-based validation) rather than rigid SQL string matching.
-   - Comprehensive coverage from basic projection through Snowflake-parity clauses (`QUALIFY`, `GROUP BY ALL`), window frames, JSON extraction, nested lists/structs, and direct Parquet querying.
+2. **151 Interactive Exercises Across 18 Modules**:
+   - Data-based validation (`src/engine/validator.ts`) checks result schemas, row values, floating-point tolerances, and ordering rather than brittle SQL string matching.
+   - Tracks completed exercises, assisted completions, exercise schema versions, and per-exercise SQL drafts in `localStorage`.
 
-3. **Complete DuckDB Cheat Sheet v3.0**:
-   - 66+ analytical clauses, functions, and DuckDB superpowers with one-click in-place live execution (`Test Live`) or full Playground inspection (`Open in Playground`).
-   - Quick Ecosystem Filter Chips with official vector brand icons:
-     - **DuckDB Superpowers** (`COLUMNS(*)`, `EXCLUDE`, `REPLACE`, `UNION BY NAME`, `SUMMARIZE`)
-     - **Snowflake 1:1 Parity** (`QUALIFY`, `GROUP BY ALL`, `MIN_BY`, `MAX_BY`)
-     - **Postgres 1:1 Parity** (`FILTER (WHERE ...)`, `GENERATE_SERIES`, `STRING_SPLIT`)
-     - **BigQuery 1:1 Parity** (`EXCLUDE`, `REPLACE`, array functions)
-     - **Python / Arrow Native** (Zero-copy Arrow tables, Polars/Pandas interop)
+3. **Interactive SQL Query Visualizer**:
+   - Traces SQL execution clause by clause (`FROM`, `JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `SELECT`, `LIMIT`) via `src/engine/queryTracer.ts`.
+   - Renders interactive source tables, intermediate joins/filters, and result tables with animated linking curves (`src/components/visualizer/SceneCanvas.svelte`), playback controls (`Start`, `Rewind`, step arrows, `Play/Pause`, `End`), hover/tap row-lineage tracing, fullscreen canvas mode, and two-finger pinch-to-zoom on mobile.
 
-4. **Format Specifiers & Data Types Catalog**:
-   - Dedicated interactive drawers for all standard parameter sets:
-     - **Date `strftime` / `strptime`**: 25 formatting codes (`%Y`, `%m`, `%d`, `%H`, `%M`, `%S`, `%f`, `%z`, `%w`, etc.)
-     - **Text `printf`**: 15 specifiers (`%s`, `%d`, `%f`, `%.2f`, `%x`, etc.)
-     - **Regex**: 16 character classes and quantifier patterns (`\d`, `\w`, `\s`, etc.)
-     - **Data Types**: 22 native DuckDB types (`HUGEINT`, `UBIGINT`, `TIMESTAMP_TZ`, `DECIMAL`, `UUID`, `STRUCT`, `LIST`, `MAP`, etc.)
-     - **CLI Commands & PRAGMAs**: 17 dot-commands and operational settings (`.mode`, `.timer`, `PRAGMA threads`, `PRAGMA memory_limit`, etc.)
-     - **Core & Community Extensions**: 10 official extensions (`httpfs`, `parquet`, `json`, `spatial`, `sqlite_scanner`, `postgres_scanner`, etc.)
+4. **DuckDB Cheat Sheet & Interactive SQL Mind Map**:
+   - 66+ searchable analytical SQL clauses, functions, and DuckDB superpowers with inline live execution (`Test Live`) and one-click Playground handoff (`Open in Playground`).
+   - Quick ecosystem filters: **DuckDB Superpowers**, **Snowflake 1:1**, **Postgres 1:1**, **BigQuery 1:1**, and **Python / Arrow**.
+   - 6 expandable reference drawers: `strftime`/`strptime` (25 codes), `printf` (15 specifiers), Regex (16 patterns), Data Types (22 types), CLI Commands & PRAGMAs (17 entries), and Extensions (10 official extensions).
+   - **Interactive SQL & DuckDB Mind Map** (`src/components/cheatsheet/SqlMindMap.svelte`): zero-dependency Svelte 5 SVG tree covering DQL, DDL, DML & I/O, Strings & Regex, Dates & Time, Window & Stats, and Nested & Lambdas, with live filtering, branch expand/collapse, node syntax inspector, copyable SQL, fullscreen mode, and touch zoom.
 
-5. **SQL Studio & Playground**:
-   - Dual-mode environment: Guided learning Studio and Freeform Playground.
-   - Preloaded relational schemas: `store` (ecommerce customers, orders, products), `company` (employees, departments), and `school` (students, courses, enrollments).
-   - Custom file ingestion: Drag and drop local CSV, TSV, JSON, and Parquet files directly into in-browser tables.
-   - CodeMirror 6 SQL editor with schema-aware autocompletion, syntax highlighting, and keyboard shortcuts.
+5. **Isolated SQL Playground & File Ingestion**:
+   - Runs on an isolated DuckDB instance (`src/engine/playgroundDuckdb.ts`) preloaded with `ecommerce_sales.csv` plus the `store`, `company`, and `school` catalogs.
+   - Supports drag-and-drop local CSV, TSV, JSON, and Parquet uploads directly into DuckDB's in-browser virtual filesystem.
+   - Result Explorer displays column type badges and opens nested JSON/STRUCT cells in a copyable modal inspector.
 
-6. **Neo-Brutalist Design System**:
-   - Hard 2px/3px black borders, signature Duck yellow (`#FEC62E`), deep slate ink (`#1E293B`), warm canvas (`#FAF6E9`), and crisp offset brutalist drop shadows (`shadow-brutal`).
-   - Responsive multi-device layouts (desktop, tablet, mobile) with Capacitor Android APK bundle integration.
+6. **Cross-Platform Delivery**:
+   - Hosted on GitHub Pages via `.github/workflows/deploy-pages.yml`.
+   - Packaged as an offline-ready Android APK (`app.learnduckdb`, Capacitor 8) via `.github/workflows/ci.yml` with Android 12+ splash screen support, borderless adaptive icons, WebView swipe-back navigation, Fastlane metadata, and an F-Droid recipe (`fdroid/app.learnduckdb.yml`).
 
-## Curriculum Modules (151 Exercises)
+## Curriculum Modules (18 Modules, 151 Exercises)
 
-1. **01 SELECT Basics** (8 exercises): Column projections, aliases (`AS`), arithmetic expressions, `COUNT(*)`, string concatenation (`||`).
-2. **02 Filtering & Conditions** (8 exercises): `WHERE`, `AND`, `OR`, `NOT`, boolean logic, `IN`, `BETWEEN`, `LIKE`, `ILIKE`.
-3. **03 Sorting & Limits** (8 exercises): `ORDER BY`, `ASC`/`DESC`, multi-column sorts, `LIMIT`, `OFFSET`, `NULLS FIRST`/`NULLS LAST`.
-4. **04 Real-World Business Challenges** (8 exercises): Multi-condition analytical filtering, pricing calculations, status flags.
-5. **05 JOINs & Set Operations** (16 exercises): `INNER JOIN`, `LEFT JOIN`, `RIGHT JOIN`, `FULL OUTER JOIN`, `CROSS JOIN`, `SELF JOIN`, `UNION`, `UNION BY NAME`.
-6. **06 Aggregations & GROUP BY ALL** (14 exercises): `GROUP BY`, `GROUP BY ALL`, `HAVING`, `SUM`, `AVG`, `MIN`, `MAX`, `FILTER (WHERE ...)`.
-7. **07 Window Functions & QUALIFY** (16 exercises): `OVER (PARTITION BY ... ORDER BY ...)`, `ROW_NUMBER()`, `RANK()`, `DENSE_RANK()`, `LAG()`, `LEAD()`, `QUALIFY` clause.
-8. **08 CTEs & Subqueries** (14 exercises): `WITH` clauses, chained CTEs, scalar subqueries, correlated subqueries, `EXISTS`, `IN`.
-9. **09 Dates, Times & Timestamps** (15 exercises): `DATE_TRUNC`, `DATE_DIFF`, `DATE_ADD`, `AGE`, `EXTRACT`, `strftime`, `strptime`, intervals.
-10. **10 Strings, Regex & Pattern Matching** (14 exercises): `REGEXP_MATCHES`, `REGEXP_REPLACE`, `REGEXP_EXTRACT`, `SPLIT_PART`, `CONCAT_WS`, `printf`.
-11. **11 Complex Types: Structs, Lists & JSON** (16 exercises): `STRUCT_PACK`, `LIST_PACK`, `UNNEST`, `LIST_TRANSFORM`, `LIST_FILTER`, `JSON_EXTRACT`, `->>`, `->`.
-12. **12 Data Ingestion & DuckDB Superpowers** (14 exercises): Direct `read_parquet()`, `read_csv()`, `read_json_auto()`, `SELECT * EXCLUDE / REPLACE`, `COLUMNS(*)`, `SUMMARIZE`.
+1. **01 Basic SELECT** (7): Projections, arithmetic expressions, aliases, `DISTINCT`, `SELECT * EXCLUDE`, `SELECT * REPLACE`.
+2. **02 Filtering with WHERE** (12): Comparison operators, boolean logic, `BETWEEN`, `IN`, `LIKE`, `ILIKE`, `NULL` checks.
+3. **03 Sorting and Limiting** (7): `ORDER BY`, `ASC`/`DESC`, multi-column sorts, `LIMIT`, `OFFSET`, `ORDER BY ALL`.
+4. **04 Aggregate Functions** (6): `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`, `FILTER (WHERE ...)`.
+5. **05 Grouping with GROUP BY** (9): Multi-column grouping, `HAVING`, `GROUP BY ALL`.
+6. **06 Joining Tables (JOIN)** (14): `INNER JOIN`, multi-table joins, `LEFT JOIN`, anti-joins, missing-record patterns.
+7. **07 Subqueries and CTEs** (10): Scalar and `IN` subqueries, `WITH` common table expressions.
+8. **08 Text, Dates, and CASE** (11): String functions, `COALESCE`, `CASE` expressions, date arithmetic.
+9. **09 Changing Data (DML)** (6): `INSERT`, `UPDATE`, `DELETE`.
+10. **10 Advanced Aggregation** (5): Conditional sums, ratios, `COUNT(DISTINCT ...)`, distribution metrics.
+11. **11 Set Operations** (4): `CROSS JOIN`, `UNION`, `UNION ALL`, `NOT EXISTS`.
+12. **12 Date and Time Parsing** (6): Intervals, `strftime`, `strptime`, timestamp parsing, string trimming.
+13. **13 Window Functions** (14): `OVER`, `PARTITION BY`, `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `LAG`, `LEAD`, `QUALIFY`.
+14. **14 Recursive Queries** (3): `WITH RECURSIVE` hierarchies, tree walks, sequence generation.
+15. **15 Schema Definition (DDL)** (9): `CREATE TABLE`, `ON CONFLICT` upserts, `CREATE VIEW`, indexes.
+16. **16 Case Study: School** (10): Student GPAs, pass rates, course analytics.
+17. **17 Practical Reporting** (4): Business metrics and reporting queries.
+18. **18 Interview Problems** (14): Retention cohorts, top earners per department, month-over-month growth.
 
-## Web Keyboard Reference
+## Keyboard Shortcuts
 
-- `Ctrl+Enter` / `Cmd+Enter`: Run query or check exercise answer
-- `Ctrl+Shift+F`: Format SQL in editor
+- `Shift+Enter`: Run query
+- `Ctrl+Enter` / `Cmd+Enter`: Check exercise answer
+- `Alt+F`: Format SQL in editor
+- `Alt+N` / `Alt+Right`: Next exercise
+- `Alt+P` / `Alt+Left`: Previous exercise
 - `/`: Focus search input in Cheat Sheet
-- `Escape`: Clear search query or dismiss active modal
-- `Tab`: Accept autocompletion suggestion
+- `Escape`: Dismiss active modal or fullscreen overlay
 
-## Tech Stack & Architecture
+## Tech Stack & Verification
 
-- **Frontend Core**: Svelte 5, TypeScript 5.7, Vite 6
-- **Database Engine**: `@duckdb/duckdb-wasm` v1.29.0
-- **Data Serialization**: `apache-arrow` v18.1.0
-- **Code Editor**: CodeMirror 6 (`codemirror`, `@codemirror/lang-sql`, `@codemirror/theme-one-dark`)
-- **Mobile Container**: `@capacitor/core` & `@capacitor/android` v8.6.0
-- **Styling**: Tailwind CSS v3.4 with custom Neo-Brutalist theme tokens
-- **Testing**: Vitest v2.1 (unit tests, app sanity, cheatsheet integrity, brand icon tests, and 151 canonical solution evaluations)
+- **Frontend Core**: Svelte 5 (`^5.60.2`), TypeScript (`^5.7.3`), Vite 6 (`^6.0.7`)
+- **Database Engine**: `@duckdb/duckdb-wasm` (`^1.29.0`)
+- **Data Serialization**: `apache-arrow` (`^18.1.0`)
+- **SQL Editor**: CodeMirror 6 (`codemirror`, `@codemirror/lang-sql`, `@codemirror/theme-one-dark`)
+- **Icons & Styling**: `@lucide/svelte` (direct per-icon imports), Tailwind CSS v3.4, self-hosted `@fontsource` fonts (`Space Grotesk`, `Darker Grotesque`, `JetBrains Mono`)
+- **Mobile Container**: `@capacitor/core` & `@capacitor/android` (`^8.6.0`)
+- **Testing & Type Checking**: Vitest v2.1 (16 test files, 127 tests including canonical execution of all 151 exercises and all 66+ cheat sheet queries against real DuckDB) and `svelte-check`
 
-## Repository Links
+## Documentation & Links
 
+- Architecture Reference: `ARCHITECTURE.md`
 - GitHub Repository: https://github.com/learnnishkaam/learn-duckdb
 - Web Application: https://learnnishkaam.github.io/learn-duckdb/
-- License: GNU General Public License v3.0 (GPL-3.0-or-later)
+- License: GNU General Public License v3.0 or later (`GPL-3.0-or-later`)
