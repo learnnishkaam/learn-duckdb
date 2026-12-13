@@ -41,7 +41,6 @@ Learn Duckdb runs 151 analytical SQL exercises, a live query visualizer, a file-
   curl -fsSL https://raw.githubusercontent.com/learnnishkaam/learn-duckdb/main/install.sh | bash
   ```
 - **Android APK:** Available on [GitHub Releases](https://github.com/learnnishkaam/learn-duckdb/releases/latest) (packaged via Capacitor)
-- **Terminal TUI:** The Python Textual edition lives on the [`cli`](https://github.com/learnnishkaam/learn-duckdb/tree/cli) branch
 
 ---
 

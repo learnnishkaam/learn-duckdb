@@ -11,10 +11,6 @@ learn-duckdb (v3.1.0) is an open-source, client-side SQL studio and analytical r
 - Interactive SQL Playground: https://learnnishkaam.github.io/learn-duckdb/#playground
 - Cheat Sheet & SQL Mind Map: https://learnnishkaam.github.io/learn-duckdb/#cheatsheet
 - Linux Desktop Flatpak & Android APK Releases: https://github.com/learnnishkaam/learn-duckdb/releases/latest
-- Terminal TUI (`cli` branch):
-  ```bash
-  uvx --from git+https://github.com/learnnishkaam/learn-duckdb.git@cli learn-duckdb
-  ```
 - Local Web Development (Node 22 via `.node-version` / `fnm`):
   ```bash
   git clone https://github.com/learnnishkaam/learn-duckdb.git
