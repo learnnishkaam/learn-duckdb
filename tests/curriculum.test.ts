@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { EXERCISES, MODULES, getExerciseById, getExercisesForModule, getDatabaseById } from '../src/data/curriculum';
 
 describe('Curriculum Data Integrity', () => {
-  it('should contain 18 structured modules', () => {
-    expect(MODULES).toHaveLength(18);
+  it('should contain 19 structured modules', () => {
+    expect(MODULES).toHaveLength(19);
     const moduleIds = MODULES.map(m => m.id);
     expect(moduleIds).toContain('select');
     expect(moduleIds).toContain('where');
@@ -12,10 +12,11 @@ describe('Curriculum Data Integrity', () => {
     expect(moduleIds).toContain('joins');
     expect(moduleIds).toContain('window');
     expect(moduleIds).toContain('interview');
+    expect(moduleIds).toContain('duckdb');
   });
 
-  it('should contain exactly 151 interactive exercises', () => {
-    expect(EXERCISES.length).toBe(151);
+  it('should contain exactly 167 interactive exercises', () => {
+    expect(EXERCISES.length).toBe(167);
 
     const concatPipeEx = getExerciseById('concat-pipe');
     expect(concatPipeEx).toBeDefined();
@@ -66,11 +67,15 @@ describe('Curriculum Data Integrity', () => {
 
   it('should include DuckDB superpower exercises', () => {
     const duckDbExercises = EXERCISES.filter(e => e.isDuckDbFeature);
-    expect(duckDbExercises.length).toBe(6);
+    expect(duckDbExercises.length).toBe(16);
 
     const antiJoinEx = getExerciseById('duckdb-anti-join');
     expect(antiJoinEx).toBeDefined();
     expect(antiJoinEx?.steps[0].solution).toContain('ANTI JOIN');
+
+    const semiJoinEx = getExerciseById('duckdb-semi-join');
+    expect(semiJoinEx).toBeDefined();
+    expect(semiJoinEx?.steps[0].solution).toContain('SEMI JOIN');
 
     const excludeEx = getExerciseById('select-exclude');
     expect(excludeEx).toBeDefined();
@@ -91,6 +96,22 @@ describe('Curriculum Data Integrity', () => {
     const qualifyEx = getExerciseById('qualify-clause');
     expect(qualifyEx).toBeDefined();
     expect(qualifyEx?.steps[0].solution).toContain('QUALIFY');
+
+    const pivotEx = getExerciseById('duckdb-pivot');
+    expect(pivotEx).toBeDefined();
+    expect(pivotEx?.steps[0].solution).toContain('PIVOT');
+
+    const unpivotEx = getExerciseById('duckdb-unpivot');
+    expect(unpivotEx).toBeDefined();
+    expect(unpivotEx?.steps[0].solution).toContain('UNPIVOT');
+
+    const summarizeEx = getExerciseById('duckdb-summarize');
+    expect(summarizeEx).toBeDefined();
+    expect(summarizeEx?.steps[0].solution).toContain('SUMMARIZE');
+
+    const sampleEx = getExerciseById('duckdb-using-sample');
+    expect(sampleEx).toBeDefined();
+    expect(sampleEx?.steps[0].solution).toContain('USING SAMPLE');
   });
 
   it('should verify helper functions', () => {
@@ -146,8 +167,8 @@ describe('Curriculum Data Integrity', () => {
     expect(step.solution).toContain("ELSE 4");
   });
 
-  it('should verify all 151 exercises have complete engine portability classification', () => {
-    expect(EXERCISES).toHaveLength(151);
+  it('should verify all 167 exercises have complete engine portability classification', () => {
+    expect(EXERCISES).toHaveLength(167);
 
     let allEnginesCount = 0;
     let duckDbOnlyCount = 0;
@@ -170,9 +191,9 @@ describe('Curriculum Data Integrity', () => {
       }
     }
 
-    expect(duckDbOnlyCount).toBe(6);
-    expect(dialectSpecificCount).toBe(14);
-    expect(allEnginesCount).toBe(131);
-    expect(duckDbOnlyCount + dialectSpecificCount + allEnginesCount).toBe(151);
+    expect(duckDbOnlyCount).toBe(16);
+    expect(dialectSpecificCount).toBe(19);
+    expect(allEnginesCount).toBe(132);
+    expect(duckDbOnlyCount + dialectSpecificCount + allEnginesCount).toBe(167);
   });
 });

@@ -47,6 +47,35 @@ export function makeErrorResult(
   };
 }
 
+const runnerLocks = new WeakMap<object, Promise<void>>();
+
+/**
+ * Serializes trace executions on the same DuckDB connection so overlapping calls
+ * never nest `BEGIN; ... ROLLBACK;` transactions or drop each other's temp tables.
+ */
+export async function withRunnerLock<T>(
+  runner: QueryRunner,
+  fn: () => Promise<T>
+): Promise<T> {
+  const prev = runnerLocks.get(runner) ?? Promise.resolve();
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => {
+    release = resolve;
+  });
+  const tail = prev.then(() => gate);
+  runnerLocks.set(runner, tail);
+
+  await prev;
+  try {
+    return await fn();
+  } finally {
+    release();
+    if (runnerLocks.get(runner) === tail) {
+      runnerLocks.delete(runner);
+    }
+  }
+}
+
 /**
  * Runs an async dry-run callback inside BEGIN / ROLLBACK unless already inside an outer transaction.
  * Keeps every query on the connection strictly sequential.

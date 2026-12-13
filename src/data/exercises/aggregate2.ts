@@ -103,5 +103,59 @@ export const aggregate2_exercises: ExerciseDef[] = [
         ]
       }
     ]
+  },
+  {
+    "id": "aggregate-filter-clause",
+    "module": "aggregate2",
+    "db": "store",
+    "title": "Conditional aggregates with FILTER (WHERE ...)",
+    "concept": "Instead of wrapping conditions in SUM(CASE WHEN ... THEN 1 ELSE 0 END), the SQL standard FILTER (WHERE ...) clause attaches a condition directly to any aggregate function like COUNT, SUM, or AVG.",
+    "example": "SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE stock = 0) AS out_of_stock FROM products;",
+    "compatibility": {
+      "postgres": "native",
+      "mysql": "unsupported (use SUM(CASE WHEN ... THEN 1 ELSE 0 END))",
+      "sqlite": "native (SQLite 3.30+)",
+      "notes": "FILTER (WHERE ...) is SQL:2003 standard syntax supported natively in DuckDB, PostgreSQL, and SQLite 3.30+. MySQL requires CASE WHEN inside SUM or COUNT."
+    },
+    "steps": [
+      {
+        "task": "From orders, count all orders (as total_orders), delivered orders (as delivered_orders), and cancelled orders (as cancelled_orders) in one query using FILTER (WHERE ...).",
+        "solution": "SELECT COUNT(*) AS total_orders, COUNT(*) FILTER (WHERE status = 'delivered') AS delivered_orders, COUNT(*) FILTER (WHERE status = 'cancelled') AS cancelled_orders FROM orders",
+        "hints": [
+          "Attach FILTER (WHERE status = 'delivered') right after COUNT(*).",
+          "Repeat with FILTER (WHERE status = 'cancelled') AS cancelled_orders."
+        ],
+        "requires": [
+          "FILTER"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "group-rollup",
+    "module": "aggregate2",
+    "db": "store",
+    "title": "Subtotals and grand totals with ROLLUP",
+    "concept": "GROUP BY ROLLUP (column) computes normal grouped rows plus a grand-total summary row whose grouping column is NULL. It replaces running a second query and stitching it on with UNION ALL.",
+    "example": "SELECT status, COUNT(*) AS orders FROM orders GROUP BY ROLLUP (status);",
+    "compatibility": {
+      "postgres": "native",
+      "mysql": "native (uses GROUP BY col WITH ROLLUP syntax)",
+      "sqlite": "unsupported (simulate with UNION ALL of grouped and ungrouped queries)",
+      "notes": "DuckDB and PostgreSQL use GROUP BY ROLLUP (...). MySQL uses GROUP BY ... WITH ROLLUP, and SQLite requires UNION ALL."
+    },
+    "steps": [
+      {
+        "task": "Show each product category, its product count (as product_count), and total stock (as total_stock), plus a grand-total row using GROUP BY ROLLUP (category).",
+        "solution": "SELECT category, COUNT(*) AS product_count, SUM(stock) AS total_stock FROM products GROUP BY ROLLUP (category)",
+        "hints": [
+          "Select category, COUNT(*) AS product_count, SUM(stock) AS total_stock from products.",
+          "End with GROUP BY ROLLUP (category)."
+        ],
+        "requires": [
+          "ROLLUP"
+        ]
+      }
+    ]
   }
 ];

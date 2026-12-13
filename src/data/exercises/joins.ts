@@ -305,5 +305,54 @@ export const joins_exercises: ExerciseDef[] = [
         ]
       }
     ]
+  },
+  {
+    "id": "duckdb-semi-join",
+    "module": "joins",
+    "db": "store",
+    "title": "DuckDB Superpower: SEMI JOIN",
+    "concept": "A regular INNER JOIN duplicates left-side rows whenever multiple right-side rows match. DuckDB supports native SEMI JOIN, which returns each matching row from the left table at most once and omits right-side columns.",
+    "example": "SELECT pr.name FROM products pr SEMI JOIN order_items d ON pr.id = d.product_id;",
+    "compatibility": {
+      "postgres": "unsupported (use WHERE EXISTS or WHERE id IN (...))",
+      "mysql": "unsupported (use WHERE EXISTS or WHERE id IN (...))",
+      "sqlite": "unsupported (use WHERE EXISTS or WHERE id IN (...))",
+      "notes": "DuckDB exposes SEMI JOIN as a direct SQL keyword alongside ANTI JOIN. Standard engines write WHERE EXISTS (SELECT 1 FROM ...)."
+    },
+    "steps": [
+      {
+        "task": "Show the names of customers who have placed at least one order using DuckDB's native SEMI JOIN.",
+        "solution": "SELECT c.name FROM customers c SEMI JOIN orders o ON c.id = o.customer_id",
+        "hints": [
+          "Join customers c and orders o with SEMI JOIN on c.id = o.customer_id.",
+          "Only columns from the left table (c) are available in SELECT."
+        ],
+        "requires": [
+          "SEMI JOIN"
+        ]
+      }
+    ],
+    "isDuckDbFeature": true
+  },
+  {
+    "id": "join-using",
+    "module": "joins",
+    "db": "store",
+    "title": "Shorthand joins with USING",
+    "concept": "When two tables share the exact same join column name, USING (column) replaces ON a.column = b.column and merges the duplicate join column into one in the output.",
+    "example": "SELECT c.name, email FROM customers c INNER JOIN subscribers s USING (email);",
+    "steps": [
+      {
+        "task": "Join customers and subscribers on their shared email column with USING (email). Show the customer's name, email, and subscribed_at.",
+        "solution": "SELECT c.name, email, s.subscribed_at FROM customers c INNER JOIN subscribers s USING (email)",
+        "hints": [
+          "Use INNER JOIN subscribers s USING (email) instead of ON c.email = s.email.",
+          "Select c.name, email, s.subscribed_at."
+        ],
+        "requires": [
+          "USING"
+        ]
+      }
+    ]
   }
 ];

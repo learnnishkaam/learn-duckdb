@@ -1,6 +1,6 @@
 [package]
 name = "learn-duckdb"
-version = "3.1.0"
+version = "3.2.0"
 description = "Interactive SQL & DuckDB learning studio with in-browser DuckDB-Wasm engine"
 authors = ["Haider Ali Tariq"]
 license = "GPL-3.0-or-later"

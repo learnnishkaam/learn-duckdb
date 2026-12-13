@@ -176,52 +176,55 @@ const UNSUPPORTED_STAGED_SINGLES = new Set([
   'UNION',
   'INTERSECT',
   'EXCEPT',
-  'QUALIFY',
   'PIVOT',
   'UNPIVOT',
-  'LATERAL',
 ]);
 
 /**
- * Returns true if the SQL contains constructs that should route to the DuckDB EXPLAIN
- * pipeline rather than single-SELECT staged decomposition (window OVER, set ops, QUALIFY,
- * PIVOT/UNPIVOT, LATERAL, USING (...), NATURAL/SEMI/ANTI/ASOF joins).
+ * Returns true if the SQL contains any window function (`OVER (...)` or named `OVER w`).
+ */
+export function hasWindowFunction(sql: string): boolean {
+  const tokens = tokenizeSql(sql);
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    const next = tokens[i + 1];
+    if (
+      t.kind === 'word' &&
+      t.upper === 'OVER' &&
+      next &&
+      ((next.kind === 'punct' && next.text === '(') || next.kind === 'word' || next.kind === 'quoted')
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Returns true if the SQL contains an aggregate `FILTER (WHERE ...)` clause.
+ */
+export function hasAggregateFilter(sql: string): boolean {
+  const tokens = tokenizeSql(sql);
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    const next = tokens[i + 1];
+    if (t.kind === 'word' && t.upper === 'FILTER' && next?.kind === 'punct' && next.text === '(') {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Returns true if the SQL contains constructs that cannot be decomposed inside single-SELECT
+ * tracing (set ops, top-level PIVOT/UNPIVOT, LATERAL).
  */
 export function hasComplexSelectConstruct(sql: string): boolean {
   const tokens = tokenizeSql(sql);
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i];
-    const next = tokens[i + 1];
-    const next2 = tokens[i + 2];
-
-    // Window function anywhere (even inside expressions)
-    if (t.kind === 'word' && t.upper === 'OVER' && next?.kind === 'punct' && next.text === '(') {
-      return true;
-    }
-
     if (t.depth !== 0 || t.kind !== 'word') continue;
-
     if (UNSUPPORTED_STAGED_SINGLES.has(t.upper)) return true;
-
-    if (t.upper === 'USING' && next?.kind === 'punct' && next.text === '(') return true;
-
-    if (
-      (t.upper === 'NATURAL' || t.upper === 'SEMI' || t.upper === 'ANTI' || t.upper === 'ASOF') &&
-      next?.kind === 'word' &&
-      next.upper === 'JOIN'
-    ) {
-      return true;
-    }
-
-    if (
-      t.upper === 'LEFT' &&
-      next?.kind === 'word' &&
-      (next.upper === 'SEMI' || next.upper === 'ANTI' || next.upper === 'ASOF') &&
-      next2?.kind === 'word' &&
-      next2.upper === 'JOIN'
-    ) {
-      return true;
-    }
   }
   return false;
 }

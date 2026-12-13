@@ -874,7 +874,7 @@
       <div class="space-y-1">
         <p class="font-semibold">This will permanently clear:</p>
         <ul class="list-disc pl-4 space-y-0.5 text-[11px]">
-          <li>All completed and mastered exercises across all 18 modules</li>
+          <li>All completed and mastered exercises across all {MODULES.length} modules</li>
           <li>Hint-assisted completion history</li>
           <li>All saved SQL drafts in your browser</li>
         </ul>

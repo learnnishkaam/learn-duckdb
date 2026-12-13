@@ -148,5 +148,32 @@ export const select_exercises: ExerciseDef[] = [
       }
     ],
     "isDuckDbFeature": true
+  },
+  {
+    "id": "distinct-on",
+    "module": "select",
+    "db": "store",
+    "title": "First row per group with DISTINCT ON",
+    "concept": "DISTINCT ON (column) keeps only the first row for each distinct value of that column, decided by ORDER BY. It is a compact shortcut for top-1-per-group queries without writing a window function.",
+    "example": "SELECT DISTINCT ON (city) city, name, signup_date FROM customers ORDER BY city, signup_date ASC;",
+    "compatibility": {
+      "postgres": "native",
+      "mysql": "unsupported (use ROW_NUMBER() OVER (PARTITION BY ...) in a CTE)",
+      "sqlite": "unsupported (use ROW_NUMBER() OVER (PARTITION BY ...) in a CTE)",
+      "notes": "DISTINCT ON is native in DuckDB and PostgreSQL. MySQL and SQLite require numbering rows with ROW_NUMBER() and filtering to 1."
+    },
+    "steps": [
+      {
+        "task": "Show the single most expensive product in each category (category, name, and price) using DISTINCT ON (category).",
+        "solution": "SELECT DISTINCT ON (category) category, name, price FROM products ORDER BY category, price DESC",
+        "hints": [
+          "Start with SELECT DISTINCT ON (category) category, name, price FROM products.",
+          "Sort by category first, then price DESC so the highest price comes first per category."
+        ],
+        "requires": [
+          "DISTINCT ON"
+        ]
+      }
+    ]
   }
 ];

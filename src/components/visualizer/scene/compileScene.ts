@@ -85,12 +85,15 @@ function buildDatabaseZone(ctx: CompileCtx): { hasDbZone: boolean; dbZoneW: numb
   const { step, sourceTables, nodes, links, callouts, sourceRowGroups, presentRowKeys, sourceRowLookup } = ctx;
   if (sourceTables.length === 0) return { hasDbZone: false, dbZoneW: 0 };
 
+  const isBranchStack =
+    sourceTables.length > 1 && sourceTables.every(t => t.sourceKind === 'branch');
   let curDbX = ZONE_PAD_X;
-  const dbContentTop = ZONE_PAD_TOP;
-  let dbMaxBottom = dbContentTop;
+  let curDbY = ZONE_PAD_TOP;
+  let maxBranchW = 0;
+  let dbMaxBottom = ZONE_PAD_TOP;
 
   sourceTables.forEach((tbl, tIdx) => {
-    const tone: Tone = tIdx === 0 ? 'a' : 'b';
+    const tone: Tone = tIdx === 0 ? 'a' : tIdx === 1 ? 'b' : 'c';
     const visRows = tbl.rows.slice(0, MAX_SCENE_ROWS);
     const visCols = pickColumns(tbl, MAX_SOURCE_COLS);
     const hiddenColsCount = Math.max(0, tbl.columns.length - visCols.length);
@@ -103,6 +106,8 @@ function buildDatabaseZone(ctx: CompileCtx): { hasDbZone: boolean; dbZoneW: numb
       { isResult: false, maxChars: MAX_SOURCE_CELL_CHARS, minSlabW: 210 }
     );
 
+    const slabX = isBranchStack ? ZONE_PAD_X : curDbX;
+    const slabY = isBranchStack ? curDbY : ZONE_PAD_TOP;
     const hlCols = new Set(tbl.highlightedColumns || []);
     const joinKeyCol = tIdx === 0 ? step.joinLeftCol : step.joinRightCol;
     const tblDelay = tIdx * 60;
@@ -111,8 +116,8 @@ function buildDatabaseZone(ctx: CompileCtx): { hasDbZone: boolean; dbZoneW: numb
       key: `slab:${tbl.id}`,
       kind: 'slab',
       slabKind: 'table',
-      x: curDbX,
-      y: dbContentTop,
+      x: slabX,
+      y: slabY,
       w: slabW,
       h: slabH,
       z: 2,
@@ -142,7 +147,7 @@ function buildDatabaseZone(ctx: CompileCtx): { hasDbZone: boolean; dbZoneW: numb
       const groups = [rowKey, ...Array.from(groupsSet)];
       const mappedStatus = mapRowStatus(row.status, step.id);
 
-      const rowY = dbContentTop + SLAB_HEADER_H + COL_HEADER_H + rIdx * ROW_PITCH + 3;
+      const rowY = slabY + SLAB_HEADER_H + COL_HEADER_H + rIdx * ROW_PITCH + 3;
       const cells: SceneCell[] = visCols.map((col, ci) => {
         const raw = row.values[col];
         const isNull = raw === null || raw === undefined;
@@ -162,10 +167,23 @@ function buildDatabaseZone(ctx: CompileCtx): { hasDbZone: boolean; dbZoneW: numb
         };
       });
 
+      const highlightMatchedSteps = new Set([
+        'SELECT',
+        'ORDER BY',
+        'LIMIT',
+        'WINDOW',
+        'PIVOT',
+        'UNPIVOT',
+        'SUMMARIZE',
+        'DESCRIBE',
+        'PRAGMA',
+        'SHOW',
+      ]);
+
       nodes.push({
         key: rowKey,
         kind: 'row',
-        x: curDbX + ROW_INSET,
+        x: slabX + ROW_INSET,
         y: rowY,
         w: slabW - ROW_INSET * 2,
         h: ROW_H,
@@ -175,15 +193,13 @@ function buildDatabaseZone(ctx: CompileCtx): { hasDbZone: boolean; dbZoneW: numb
         delay: tblDelay + rIdx * 28,
         enterMode: 'rise',
         status:
-          mappedStatus === 'idle' &&
-          (step.id === 'SELECT' || step.id === 'ORDER BY' || step.id === 'LIMIT') &&
-          groupsSet.size > 0
+          mappedStatus === 'idle' && highlightMatchedSteps.has(step.id) && groupsSet.size > 0
             ? 'match'
             : mappedStatus,
         cells,
       });
 
-      if (step.id === 'WHERE') {
+      if (step.id === 'WHERE' || step.id === 'QUALIFY') {
         if (row.status === 'fail' && failCallouts < 2) {
           failCallouts++;
           callouts.push({
@@ -218,16 +234,49 @@ function buildDatabaseZone(ctx: CompileCtx): { hasDbZone: boolean; dbZoneW: numb
           delay: 560,
           groups,
         });
+      } else if (
+        (step.id === 'UNION' || step.id === 'INTERSECT' || step.id === 'EXCEPT') &&
+        row.status === 'fail' &&
+        failCallouts < 2
+      ) {
+        failCallouts++;
+        callouts.push({
+          key: `co:set-drop:${rowKey}`,
+          anchorKey: rowKey,
+          side: 'l',
+          text:
+            step.id === 'UNION'
+              ? 'duplicate ✗'
+              : step.id === 'EXCEPT'
+              ? 'subtracted ✗'
+              : 'only one side ✗',
+          tone: 'warn',
+          delay: 520 + failCallouts * 80,
+          groups,
+        });
       }
     });
 
-    dbMaxBottom = Math.max(dbMaxBottom, dbContentTop + slabH);
-    curDbX += slabW + (tIdx < sourceTables.length - 1 ? TABLE_GAP_X : 0);
+    dbMaxBottom = Math.max(dbMaxBottom, slabY + slabH);
+    if (isBranchStack) {
+      maxBranchW = Math.max(maxBranchW, slabW);
+      curDbY += slabH + (tIdx < sourceTables.length - 1 ? 24 : 0);
+    } else {
+      curDbX += slabW + (tIdx < sourceTables.length - 1 ? TABLE_GAP_X : 0);
+    }
   });
 
-  const dbZoneW = curDbX + ZONE_PAD_X;
+  const dbZoneW = isBranchStack ? ZONE_PAD_X + maxBranchW + ZONE_PAD_X : curDbX + ZONE_PAD_X;
   const dbZoneH = dbMaxBottom + ZONE_PAD_BOTTOM;
-  const hasCteInput = sourceTables.some(t => t.sourceKind === 'cte' || t.label.includes('(CTE)'));
+  const zoneLabel = sourceTables.some(t => t.sourceKind === 'expression')
+    ? 'EXPRESSIONS'
+    : sourceTables.some(t => t.sourceKind === 'catalog')
+    ? 'DUCKDB CATALOG'
+    : isBranchStack || sourceTables.some(t => t.sourceKind === 'branch')
+    ? 'SET BRANCHES'
+    : sourceTables.some(t => t.sourceKind === 'cte' || t.label.includes('(CTE)'))
+    ? 'UPSTREAM INPUTS'
+    : 'DATABASE';
 
   nodes.push({
     key: 'zone:db',
@@ -240,7 +289,7 @@ function buildDatabaseZone(ctx: CompileCtx): { hasDbZone: boolean; dbZoneW: numb
     tone: 'neutral',
     groups: [],
     delay: 0,
-    label: hasCteInput ? 'UPSTREAM INPUTS' : 'DATABASE',
+    label: zoneLabel,
   });
 
   // Join match cords (Table A ↔ Table B)
@@ -711,9 +760,12 @@ function buildResultSlab(
           groups: allGroups,
         });
       } else {
+        const isBranchStack =
+          sourceTables.length > 1 && sourceTables.every(t => t.sourceKind === 'branch');
         const rightmostTableId = sourceTables[sourceTables.length - 1]?.id;
         for (const sk of srcKeys) {
-          const isFromRightmost = sourceTables.length === 1 || sk.startsWith(`row:${rightmostTableId}:`);
+          const isFromRightmost =
+            isBranchStack || sourceTables.length === 1 || sk.startsWith(`row:${rightmostTableId}:`);
           links.push({
             key: `trace:${sk}->${resKey}`,
             kind: 'trace',

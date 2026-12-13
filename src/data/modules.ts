@@ -18,5 +18,6 @@ export const MODULES: ModuleDef[] = [
   { id: "modify2", title: "Changing Data: Level 2", order: 15, description: "CREATE TABLE, ON CONFLICT upsert, CREATE VIEW, and indexing." },
   { id: "school", title: "Case Study: School", order: 16, description: "Solve realistic academic analytics on students, subjects, and grades." },
   { id: "challenges", title: "Practical Challenges", order: 17, description: "End-to-end analytical problems combining multiple SQL concepts." },
-  { id: "interview", title: "Interview Challenges", order: 18, description: "Classic data engineering and analytics interview problems." }
+  { id: "interview", title: "Interview Challenges", order: 18, description: "Classic data engineering and analytics interview problems." },
+  { id: "duckdb", title: "DuckDB Superpowers", order: 19, description: "Reshape data with PIVOT/UNPIVOT, profile tables with SUMMARIZE, write FROM-first queries, and match time-series with ASOF JOIN." }
 ];

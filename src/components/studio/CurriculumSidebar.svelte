@@ -302,7 +302,7 @@
         <Search size={14} class="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted" />
         <input
           type="text"
-          placeholder="Search 151 exercises..."
+          placeholder={`Search ${EXERCISES.length} exercises...`}
           bind:value={search}
           class="w-full pl-8 pr-3 py-1.5 text-xs font-sans border-2 border-ink focus:outline-none focus:bg-duck-light/40"
         />

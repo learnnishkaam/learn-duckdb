@@ -100,5 +100,33 @@ export const sets_exercises: ExerciseDef[] = [
         ]
       }
     ]
+  },
+  {
+    "id": "union-by-name",
+    "module": "sets",
+    "db": "store",
+    "title": "DuckDB Superpower: UNION BY NAME",
+    "concept": "Standard UNION matches columns strictly by position and errors if column counts differ. DuckDB adds UNION BY NAME (and UNION ALL BY NAME), which matches columns by header name and fills missing columns with NULL.",
+    "example": "SELECT id, name FROM customers UNION ALL BY NAME SELECT id, category FROM products;",
+    "compatibility": {
+      "postgres": "unsupported (must match column order and pad missing columns with NULL)",
+      "mysql": "unsupported (must match column order and pad missing columns with NULL)",
+      "sqlite": "unsupported (must match column order and pad missing columns with NULL)",
+      "notes": "UNION BY NAME aligns schemas by column name automatically and pads missing columns with NULL, preventing silent column-swap bugs."
+    },
+    "steps": [
+      {
+        "task": "Combine London customers (name, city) and Home products (name, category) into one table using UNION ALL BY NAME so city and category stay in separate columns.",
+        "solution": "SELECT name, city FROM customers WHERE city = 'London' UNION ALL BY NAME SELECT name, category FROM products WHERE category = 'Home'",
+        "hints": [
+          "First branch: SELECT name, city FROM customers WHERE city = 'London'.",
+          "Connect with UNION ALL BY NAME and second branch: SELECT name, category FROM products WHERE category = 'Home'."
+        ],
+        "requires": [
+          "BY NAME"
+        ]
+      }
+    ],
+    "isDuckDbFeature": true
   }
 ];

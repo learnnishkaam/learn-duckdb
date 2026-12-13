@@ -18,6 +18,7 @@ import { modify2_exercises } from "./modify2";
 import { school_exercises } from "./school";
 import { challenges_exercises } from "./challenges";
 import { interview_exercises } from "./interview";
+import { duckdb_exercises } from "./duckdb";
 
 export const EXERCISES: ExerciseDef[] = [
   ...select_exercises,
@@ -37,5 +38,6 @@ export const EXERCISES: ExerciseDef[] = [
   ...modify2_exercises,
   ...school_exercises,
   ...challenges_exercises,
-  ...interview_exercises
+  ...interview_exercises,
+  ...duckdb_exercises
 ];

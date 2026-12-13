@@ -12,6 +12,7 @@
     searchCheatSheet,
   } from '../../data/duckdbCheatSheetData';
   import type { CheatSheetCategory, CheatSheetItem } from '../../types/cheatsheet';
+  import { EXERCISES } from '../../data/curriculum';
   import { executeQuery, type QueryResult } from '../../engine/duckdb';
   import { playSound } from '../../utils/sound';
   import BrandIcon from '../common/BrandIcon.svelte';
@@ -290,7 +291,7 @@
         DuckDB Cheat Sheet
       </span>
       <span class="hidden sm:inline-block text-[10px] bg-duck px-1.5 py-0.2 font-mono font-bold border border-ink">
-        v3.1.0 Reference
+        v3.2.0 Reference
       </span>
     </div>
 
@@ -921,7 +922,7 @@
       {/if}
       <span>•</span>
       {#if onStartLearning}
-        <button type="button" onclick={onStartLearning} class="hover:underline cursor-pointer">151 Exercises</button>
+        <button type="button" onclick={onStartLearning} class="hover:underline cursor-pointer">{EXERCISES.length} Exercises</button>
       {/if}
     </div>
   </footer>

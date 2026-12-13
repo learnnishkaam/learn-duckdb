@@ -1,6 +1,6 @@
 # Architecture & Repository Structure
 
-Learn DuckDB v3.1.0 is a client-only Svelte 5 + TypeScript web application packaged for GitHub Pages, Linux Desktop (Tauri v2 + signed Flatpak), and Android (Capacitor 8). Every SQL query runs locally inside a browser Web Worker using `@duckdb/duckdb-wasm` and returns typed Apache Arrow batches.
+Learn DuckDB v3.2.0 is a client-only Svelte 5 + TypeScript web application packaged for GitHub Pages, Linux Desktop (Tauri v2 + signed Flatpak), and Android (Capacitor 8). Every SQL query runs locally inside a browser Web Worker using `@duckdb/duckdb-wasm` and returns typed Apache Arrow batches.
 
 ## High-Level System Flow
 
@@ -49,7 +49,7 @@ learn-duckdb/
 │       └── flatpak-build.yml   # Tauri v2 + GPG-signed Flatpak bundle build and release attachment
 ├── android/                    # Capacitor 8 Android project (applicationId: app.learnduckdb)
 │   └── app/
-│       ├── build.gradle        # versionCode 18, versionName "3.1.0", F-Droid dependenciesInfo disabled
+│       ├── build.gradle        # versionCode 19, versionName "3.2.0", F-Droid dependenciesInfo disabled
 │       └── src/main/
 │           ├── AndroidManifest.xml
 │           ├── java/app/learnduckdb/MainActivity.java   # Edge-to-edge + WebView swipe-back handler
@@ -133,7 +133,7 @@ learn-duckdb/
   - `UpdateToast.svelte` — Bottom-right notification toast for strictly stable GitHub releases with inline Flatpak update progress bar.
 
 ### Data & Utilities (`src/data/`, `src/types/`, `src/utils/`)
-- `src/data/modules.ts` & `src/data/exercises/*.ts` — 18 module definitions and 151 exercises split by topic.
+- `src/data/modules.ts` & `src/data/exercises/*.ts` — 19 module definitions and 167 exercises split by topic.
 - `src/data/databases.ts` — In-memory SQL seed schemas (`store`, `company`, `school`).
 - `src/data/defaultPlaygroundDataset.ts` — Embedded `ecommerce_sales.csv` starter dataset.
 - `src/data/duckdbCheatSheetData.ts` — 66+ cheat sheet entries and 6 format/type/CLI/extension catalogs.
@@ -150,7 +150,7 @@ learn-duckdb/
 ## Testing & CI Pipeline (`tests/`, `.github/workflows/`)
 
 `npm test` runs **20 Vitest suites (147 tests)**:
-- **Live DuckDB verification:** `verify_all_exercises.test.ts` runs all 151 canonical exercise solutions against real DuckDB; `verify_cheatsheet_examples.test.ts` runs every cheat sheet example; `jsonBigint.test.ts`, `playgroundIsolation.test.ts`, `queryTracer.test.ts`, and `validator.test.ts` verify Arrow types, isolation, tracing, and grading.
+- **Live DuckDB verification:** `verify_all_exercises.test.ts` runs all 167 canonical exercise solutions against real DuckDB; `verify_cheatsheet_examples.test.ts` runs every cheat sheet example; `jsonBigint.test.ts`, `playgroundIsolation.test.ts`, `queryTracer.test.ts`, and `validator.test.ts` verify Arrow types, isolation, tracing, and grading.
 - **Unit & layout tests:** `canvasCamera.test.ts`, `sqlScanner.test.ts`, `sceneAnimator.test.ts`, `sqlMindMap.test.ts`, `sqlFormatter.test.ts`, `sqlCodeBlock.test.ts`, `brandIcons.test.ts`, `cheatsheet.test.ts`, `curriculum.test.ts`, `database.test.ts`, `storage.test.ts`, `updater.test.ts`.
 - **Packaging & hygiene checks:** `appSanity.test.ts` verifies Capacitor config, Android manifest/icons/splash screens, version badges, logo asset bundling, and routing invariants; `antiSlop.test.ts` enforces repository code quality rules.
 

@@ -76,7 +76,7 @@ ORDER BY total_items DESC;`;
     },
     {
       q: 'How many exercises are included?',
-      a: `${EXERCISES.length} exercises divided into 18 structured modules—spanning foundational SELECT and JOINs, subqueries, CTEs, window functions, and real-world data engineering interview challenges.`,
+      a: `${EXERCISES.length} exercises divided into ${MODULES.length} structured modules—spanning foundational SELECT and JOINs, subqueries, CTEs, window functions, DuckDB superpowers, and real-world data engineering interview challenges.`,
     },
     {
       q: 'What if I am already comfortable with basic SQL?',
@@ -237,7 +237,7 @@ ORDER BY total_items DESC;`;
         <img src={logoUrl} alt="Learn DuckDB" class="w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0" />
         <span class="font-extrabold text-base sm:text-xl tracking-tight">Learn Duckdb</span>
         <span class="hidden xs:inline-block text-[10px] sm:text-[11px] font-mono font-bold bg-duck px-1.5 sm:px-2 py-0.5 border border-ink ml-0.5">
-          v3.1.0 WASM
+          v3.2.0 WASM
         </span>
       </div>
 
@@ -319,7 +319,7 @@ ORDER BY total_items DESC;`;
             href="#syllabus"
             class="px-5 sm:px-6 py-3.5 sm:py-4 bg-surface-card text-ink font-bold text-sm sm:text-base border-3 border-ink shadow-brutal hover:bg-surface-muted active:translate-x-1 active:translate-y-1 transition-all flex items-center justify-center"
           >
-            Browse 18 Modules
+            Browse {MODULES.length} Modules
           </a>
         </div>
       </div>
@@ -559,7 +559,7 @@ ORDER BY total_items DESC;`;
             Curriculum Map
           </span>
           <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mt-3">
-            18 Structured Modules • {EXERCISES.length} Exercises
+            {MODULES.length} Structured Modules • {EXERCISES.length} Exercises
           </h2>
         </div>
         <button

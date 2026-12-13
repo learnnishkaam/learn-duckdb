@@ -204,5 +204,32 @@ export const subqueries_exercises: ExerciseDef[] = [
         ]
       }
     ]
+  },
+  {
+    "id": "lateral-join",
+    "module": "subqueries",
+    "db": "company",
+    "title": "Row-by-row subqueries with LATERAL",
+    "concept": "A normal subquery in FROM cannot refer to columns from tables listed before it. Adding LATERAL lets the subquery read each row of the left table and return top-N or computed rows per input row.",
+    "example": "SELECT d.name, emp.name FROM departments d JOIN LATERAL (SELECT name FROM employees WHERE department_id = d.id ORDER BY hire_date LIMIT 1) emp ON true;",
+    "compatibility": {
+      "postgres": "native",
+      "mysql": "native (MySQL 8.0.14+)",
+      "sqlite": "unsupported (use ROW_NUMBER() in a CTE or a correlated scalar subquery)",
+      "notes": "LATERAL joins are part of the SQL standard and run natively in DuckDB, PostgreSQL, and MySQL 8+. SQLite requires a CTE with window functions."
+    },
+    "steps": [
+      {
+        "task": "For each department that has employees, show the department name (as department), its highest-paid employee's name (as top_earner), and their salary using JOIN LATERAL. Order by department id.",
+        "solution": "SELECT d.name AS department, top_emp.name AS top_earner, top_emp.salary FROM departments d JOIN LATERAL (SELECT name, salary FROM employees WHERE department_id = d.id ORDER BY salary DESC LIMIT 1) top_emp ON true ORDER BY d.id",
+        "hints": [
+          "Inside LATERAL (...), filter employees WHERE department_id = d.id, ORDER BY salary DESC LIMIT 1.",
+          "Finish the join with ON true and ORDER BY d.id."
+        ],
+        "requires": [
+          "LATERAL"
+        ]
+      }
+    ]
   }
 ];

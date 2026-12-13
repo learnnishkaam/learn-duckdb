@@ -92,6 +92,7 @@
 }
 .slab--table.tone-a { --tone: var(--a); box-shadow: 4px 4px 0 var(--a); }
 .slab--table.tone-b { --tone: var(--b); box-shadow: 4px 4px 0 var(--b); }
+.slab--table.tone-c { --tone: var(--c); box-shadow: 4px 4px 0 var(--c); }
 .slab--result { --tone: var(--edge); box-shadow: 4px 4px 0 var(--edge); }
 .slab--aside { border-style: dashed; box-shadow: none; }
 
@@ -119,7 +120,8 @@
   font-weight: 800;
   flex-shrink: 0;
 }
-.slab--table.tone-b .slab-icon { color: #ffffff; }
+.slab--table.tone-b .slab-icon,
+.slab--table.tone-c .slab-icon { color: #ffffff; }
 .slab--result .slab-icon { color: #fec62e; }
 .slab-name {
   font-family: 'JetBrains Mono', ui-monospace, monospace;

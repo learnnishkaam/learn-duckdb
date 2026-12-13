@@ -25,6 +25,7 @@
 
   let latestRequestId = 0;
   let hasMountedTrace = false;
+  let lastHandledTrigger = untrack(() => traceTrigger);
   let lastDbKey = '';
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
   let playInterval: ReturnType<typeof setInterval> | null = null;
@@ -122,7 +123,8 @@
 
   $effect(() => {
     const trig = traceTrigger;
-    if (trig > 0) {
+    if (trig > lastHandledTrigger) {
+      lastHandledTrigger = trig;
       untrack(() => {
         if (debounceTimer) clearTimeout(debounceTimer);
         runTrace(sql, true);

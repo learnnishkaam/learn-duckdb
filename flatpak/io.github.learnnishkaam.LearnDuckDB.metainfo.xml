@@ -14,7 +14,7 @@
       and DuckDB playground powered by DuckDB-Wasm.
     </p>
     <ul>
-      <li>151 hands-on SQL exercises across 18 structured modules with instant grading</li>
+      <li>167 hands-on SQL exercises across 19 structured modules with instant grading</li>
       <li>Interactive SQL Query Visualizer showing step-by-step row flow, joins, grouping, and CTE pipelines</li>
       <li>SQL Playground for querying local CSV, TSV, JSON, and Parquet files directly</li>
       <li>Searchable DuckDB Cheat Sheet and Interactive SQL Mind Map</li>
@@ -25,6 +25,11 @@
   <url type="bugtracker">https://github.com/learnnishkaam/learn-duckdb/issues</url>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="3.2.0" date="2026-12-14">
+      <description>
+        <p>Full interactive SQL Query Visualizer animation for PIVOT, UNPIVOT, set operations, metadata profiling, WINDOW/QUALIFY, GROUP BY ALL, LATERAL/ASOF/SEMI/ANTI joins, and scalar queries; added 16 new exercises including Module 19 (DuckDB Superpowers) for 167 exercises across 19 modules.</p>
+      </description>
+    </release>
     <release version="3.1.0" date="2026-12-13">
       <description>
         <p>Signed Linux Flatpak desktop app with custom frameless title bar, UI sound effects, Settings modal, stable-only in-app updater with live progress bar, and detailed CTE query visualization.</p>

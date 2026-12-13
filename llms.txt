@@ -2,7 +2,7 @@
 
 > Interactive browser-based SQL learning studio, live query visualizer, and DuckDB reference built with Svelte 5, DuckDB-Wasm, Tauri v2 (Linux Flatpak), and Capacitor Android.
 
-learn-duckdb (v3.1.0) is an open-source, client-side SQL studio and analytical reference. It runs `@duckdb/duckdb-wasm` inside a dedicated browser Web Worker and reads query results through Apache Arrow, with zero backend servers, zero accounts, and zero telemetry.
+learn-duckdb (v3.2.0) is an open-source, client-side SQL studio and analytical reference. It runs `@duckdb/duckdb-wasm` inside a dedicated browser Web Worker and reads query results through Apache Arrow, with zero backend servers, zero accounts, and zero telemetry.
 
 ## Quick Start & Access
 
@@ -25,7 +25,7 @@ learn-duckdb (v3.1.0) is an open-source, client-side SQL studio and analytical r
    - Executes analytical SQL locally inside an in-memory Web Worker (`@duckdb/duckdb-wasm` v1.29.0) with sub-millisecond query latency.
    - Serializes query outputs via `apache-arrow` v18.1.0, including safe handling of 64-bit `BIGINT` / `HUGEINT`, `STRUCT`, `LIST`, and nested JSON columns.
 
-2. **151 Interactive Exercises Across 18 Modules**:
+2. **167 Interactive Exercises Across 19 Modules**:
    - Data-based validation (`src/engine/validator.ts`) checks result schemas, row values, floating-point tolerances, and ordering rather than brittle SQL string matching.
    - Tracks completed exercises, assisted completions, exercise schema versions, and per-exercise SQL drafts in `localStorage`.
 
@@ -49,19 +49,19 @@ learn-duckdb (v3.1.0) is an open-source, client-side SQL studio and analytical r
    - Packaged as a GPG-signed Linux Flatpak (`io.github.learnnishkaam.LearnDuckDB`, Tauri v2 + GNOME 51 runtime) via `.github/workflows/flatpak-build.yml` with a custom frameless title bar, native canvas zoom routing, host browser link handling, native Linux audio playback (`paplay`/`pw-play`), Settings modal (sound toggle + 0–100% intensity slider), and a stable-only in-app updater with bottom-right notifications and live download/install progress bars.
    - Packaged as an offline-ready Android APK (`app.learnduckdb`, Capacitor 8) via `.github/workflows/ci.yml` with Android 12+ splash screen support, borderless adaptive icons, WebView swipe-back navigation, Fastlane metadata, and an F-Droid recipe (`fdroid/app.learnduckdb.yml`).
 
-## Curriculum Modules (18 Modules, 151 Exercises)
+## Curriculum Modules (19 Modules, 167 Exercises)
 
-1. **01 Basic SELECT** (7): Projections, arithmetic expressions, aliases, `DISTINCT`, `SELECT * EXCLUDE`, `SELECT * REPLACE`.
+1. **01 Basic SELECT** (8): Projections, arithmetic expressions, aliases, `DISTINCT`, `DISTINCT ON`, `SELECT * EXCLUDE`, `SELECT * REPLACE`.
 2. **02 Filtering with WHERE** (12): Comparison operators, boolean logic, `BETWEEN`, `IN`, `LIKE`, `ILIKE`, `NULL` checks.
 3. **03 Sorting and Limiting** (7): `ORDER BY`, `ASC`/`DESC`, multi-column sorts, `LIMIT`, `OFFSET`, `ORDER BY ALL`.
-4. **04 Aggregate Functions** (6): `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`, `FILTER (WHERE ...)`.
+4. **04 Aggregate Functions** (6): `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`, filtered aggregates.
 5. **05 Grouping with GROUP BY** (9): Multi-column grouping, `HAVING`, `GROUP BY ALL`.
-6. **06 Joining Tables (JOIN)** (14): `INNER JOIN`, multi-table joins, `LEFT JOIN`, anti-joins, missing-record patterns.
-7. **07 Subqueries and CTEs** (10): Scalar and `IN` subqueries, `WITH` common table expressions.
+6. **06 Joining Tables (JOIN)** (16): `INNER JOIN`, multi-table joins, `LEFT JOIN`, `USING`, `SEMI JOIN`, `ANTI JOIN`.
+7. **07 Subqueries and CTEs** (11): Scalar and `IN` subqueries, `LATERAL` joins, `WITH` common table expressions.
 8. **08 Text, Dates, and CASE** (11): String functions, `COALESCE`, `CASE` expressions, date arithmetic.
 9. **09 Changing Data (DML)** (6): `INSERT`, `UPDATE`, `DELETE`.
-10. **10 Advanced Aggregation** (5): Conditional sums, ratios, `COUNT(DISTINCT ...)`, distribution metrics.
-11. **11 Set Operations** (4): `CROSS JOIN`, `UNION`, `UNION ALL`, `NOT EXISTS`.
+10. **10 Advanced Aggregation** (7): Conditional sums, `FILTER (WHERE ...)`, `ROLLUP`, `COUNT(DISTINCT ...)`, ratios.
+11. **11 Set Operations** (5): `CROSS JOIN`, `UNION`, `UNION ALL`, `UNION BY NAME`, `INTERSECT`, `EXCEPT`, `NOT EXISTS`.
 12. **12 Date and Time Parsing** (6): Intervals, `strftime`, `strptime`, timestamp parsing, string trimming.
 13. **13 Window Functions** (14): `OVER`, `PARTITION BY`, `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `LAG`, `LEAD`, `QUALIFY`.
 14. **14 Recursive Queries** (3): `WITH RECURSIVE` hierarchies, tree walks, sequence generation.
@@ -69,6 +69,7 @@ learn-duckdb (v3.1.0) is an open-source, client-side SQL studio and analytical r
 16. **16 Case Study: School** (10): Student GPAs, pass rates, course analytics.
 17. **17 Practical Reporting** (4): Business metrics and reporting queries.
 18. **18 Interview Problems** (14): Retention cohorts, top earners per department, month-over-month growth.
+19. **19 DuckDB Superpowers** (9): `FROM`-first syntax, `SUMMARIZE`, `SHOW TABLES`/`DESCRIBE`, `PIVOT`, `UNPIVOT`, `COLUMNS()`, `SELECT * RENAME`, `USING SAMPLE`, `ASOF JOIN`.
 
 ## Keyboard Shortcuts
 
@@ -89,7 +90,7 @@ learn-duckdb (v3.1.0) is an open-source, client-side SQL studio and analytical r
 - **Icons & Styling**: `@lucide/svelte` (direct per-icon imports), Tailwind CSS v3.4, self-hosted `@fontsource` fonts (`Space Grotesk`, `Darker Grotesque`, `JetBrains Mono`)
 - **Desktop Shell**: Tauri v2 (`src-tauri/`) packaged as a GPG-signed Linux Flatpak (`io.github.learnnishkaam.LearnDuckDB`)
 - **Mobile Container**: `@capacitor/core` & `@capacitor/android` (`^8.6.0`)
-- **Testing & Type Checking**: Vitest v2.1 (20 test files, 147 tests including canonical execution of all 151 exercises, all 66+ cheat sheet queries against real DuckDB, query tracer, mind map, camera, and stable-only updater checks) and `svelte-check`
+- **Testing & Type Checking**: Vitest v2.1 (20 test files, 156 tests including canonical execution of all 167 exercises, all 66+ cheat sheet queries against real DuckDB, query tracer, mind map, camera, and stable-only updater checks) and `svelte-check`
 
 ## Documentation & Links
 

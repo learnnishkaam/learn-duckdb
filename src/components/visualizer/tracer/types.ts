@@ -4,10 +4,22 @@ export type ClauseId =
   | 'WHERE'
   | 'GROUP BY'
   | 'HAVING'
+  | 'WINDOW'
+  | 'QUALIFY'
   | 'SELECT'
   | 'DISTINCT'
   | 'ORDER BY'
   | 'LIMIT'
+  | 'PIVOT'
+  | 'UNPIVOT'
+  | 'UNION'
+  | 'UNION ALL'
+  | 'INTERSECT'
+  | 'EXCEPT'
+  | 'SUMMARIZE'
+  | 'DESCRIBE'
+  | 'PRAGMA'
+  | 'SHOW'
   | 'INSERT'
   | 'UPDATE'
   | 'DELETE'
@@ -15,7 +27,7 @@ export type ClauseId =
   | `CTE: ${string}`;
 
 export type RowStatus = 'normal' | 'pass' | 'fail' | 'inserted' | 'deleted' | 'updated';
-export type TableSourceKind = 'table' | 'cte' | 'view';
+export type TableSourceKind = 'table' | 'cte' | 'view' | 'catalog' | 'expression' | 'branch';
 export type ResultKind = 'result' | 'cte' | 'view' | 'dml';
 export type ColumnTone = 'a' | 'b' | 'c' | 'neutral';
 
@@ -106,10 +118,13 @@ export interface TableRef {
 export interface ParsedClauses {
   select: string;
   isDistinct: boolean;
+  distinctOn?: string;
   from: string;
   where?: string;
   groupBy?: string;
   having?: string;
+  windowClause?: string;
+  qualify?: string;
   orderBy?: string;
   limit?: string;
 }

@@ -1,0 +1,3 @@
+- Expanded interactive SQL Query Visualizer to animate PIVOT, UNPIVOT, UNION/INTERSECT/EXCEPT, SUMMARIZE/DESCRIBE/PRAGMA/SHOW, scalar queries, WINDOW/QUALIFY, GROUP BY ALL, FROM-first syntax, LATERAL, ASOF, SEMI/ANTI joins, and derived subqueries.
+- Added 16 new exercises including Module 19 (DuckDB Superpowers) for 167 total exercises across 19 modules.
+- Centralized query visualizer fallback handling into a dedicated traceFallback module and serialized overlapping CTE traces cleanly.

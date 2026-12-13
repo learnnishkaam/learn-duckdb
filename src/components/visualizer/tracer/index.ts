@@ -1,14 +1,25 @@
 import type { AsyncDuckDBConnection } from '@duckdb/duckdb-wasm';
-import { makeErrorResult, withDryRunTransaction } from './dbHelpers';
-import { parseCreateViewStatement } from './sqlParser';
+import { makeErrorResult, withDryRunTransaction, withRunnerLock } from './dbHelpers';
+import {
+  parseCreateTableAsStatement,
+  parseCreateViewStatement,
+  parseFromFirstSelect,
+  parseMetadataStatement,
+  parsePivotOrUnpivot,
+  splitTopLevelSetOps,
+} from './sqlParser';
 import {
   extractAllStatements,
   stripLeadingComments,
   stripTrailingSemicolons,
 } from './sqlScanner';
 import { traceCteQuery } from './traceCte';
-import { traceDmlQuery, traceExplainFallback } from './traceDmlAndExplain';
+import { traceDmlQuery } from './traceDml';
+import { traceExplainFallback } from './traceFallback';
+import { tracePivotQuery } from './tracePivot';
+import { traceMetadataQuery, traceValuesQuery } from './traceScalarAndMeta';
 import { traceSelectQuery } from './traceSelect';
+import { traceSetOpQuery } from './traceSetOps';
 import type { QueryRunner, QueryTraceResult } from './types';
 
 export * from './types';
@@ -48,6 +59,25 @@ async function traceSingleStatement(
     return { ...innerTrace, sql };
   }
 
+  const createTableAs = parseCreateTableAsStatement(clean);
+  if (createTableAs) {
+    const innerTrace = await traceSingleStatement(runner, createTableAs.selectSql, startTime, inTransaction);
+    if (innerTrace.kind !== 'error' && innerTrace.steps.length > 0) {
+      const last = innerTrace.steps[innerTrace.steps.length - 1];
+      if (last.resultTable) {
+        last.resultTable = {
+          ...last.resultTable,
+          label: `TABLE: ${createTableAs.tableName}`,
+          sourceKind: 'table',
+        };
+      }
+      last.resultKind = 'result';
+      last.badge = 'TABLE';
+      last.title = `Create table "${createTableAs.tableName}" (${last.resultTable?.totalRowCount ?? last.resultTable?.rows.length ?? 0} rows)`;
+    }
+    return { ...innerTrace, sql };
+  }
+
   const dmlMatch = clean.match(/^(INSERT|UPDATE|DELETE)\b/i);
   if (dmlMatch) {
     return traceDmlQuery(
@@ -61,6 +91,35 @@ async function traceSingleStatement(
 
   if (/^WITH\b/i.test(clean)) {
     return traceCteQuery(runner, clean, startTime, inTransaction);
+  }
+
+  const pivotStmt = parsePivotOrUnpivot(clean);
+  if (pivotStmt) {
+    return tracePivotQuery(runner, clean, pivotStmt, startTime);
+  }
+
+  const metaStmt = parseMetadataStatement(clean);
+  if (metaStmt) {
+    return traceMetadataQuery(runner, clean, metaStmt, startTime);
+  }
+
+  const setOps = splitTopLevelSetOps(clean);
+  if (setOps) {
+    return traceSetOpQuery(runner, clean, setOps, startTime);
+  }
+
+  const tableShorthand = clean.match(/^TABLE\s+("?[a-zA-Z_][a-zA-Z0-9_."]*"?)$/i);
+  if (tableShorthand) {
+    return traceSelectQuery(runner, `SELECT * FROM ${tableShorthand[1]}`, startTime);
+  }
+
+  const fromFirstSql = parseFromFirstSelect(clean);
+  if (fromFirstSql) {
+    return traceSelectQuery(runner, fromFirstSql, startTime);
+  }
+
+  if (/^VALUES\b/i.test(clean)) {
+    return traceValuesQuery(runner, clean, startTime);
   }
 
   if (/^SELECT\b/i.test(clean)) {
@@ -87,21 +146,23 @@ export async function traceQuery(
     };
   }
 
-  const lastSql = statements[statements.length - 1];
-  const setupStatements = statements.slice(0, -1);
+  return withRunnerLock(runner, async () => {
+    const lastSql = statements[statements.length - 1];
+    const setupStatements = statements.slice(0, -1);
 
-  if (setupStatements.length > 0) {
-    try {
-      return await withDryRunTransaction(runner, false, async () => {
-        for (const stmt of setupStatements) {
-          await runner.query(stmt);
-        }
-        return traceSingleStatement(runner, lastSql, startTime, true);
-      });
-    } catch (err) {
-      return makeErrorResult(lastSql, err, startTime);
+    if (setupStatements.length > 0) {
+      try {
+        return await withDryRunTransaction(runner, false, async () => {
+          for (const stmt of setupStatements) {
+            await runner.query(stmt);
+          }
+          return traceSingleStatement(runner, lastSql, startTime, true);
+        });
+      } catch (err) {
+        return makeErrorResult(lastSql, err, startTime);
+      }
     }
-  }
 
-  return traceSingleStatement(runner, lastSql, startTime);
+    return traceSingleStatement(runner, lastSql, startTime);
+  });
 }

@@ -8,10 +8,21 @@ import {
   toVizRows,
   withDryRunTransaction,
 } from './dbHelpers';
-import { extractReferencedTables, parseWithCtes } from './sqlParser';
+import {
+  extractReferencedTables,
+  parseFromFirstSelect,
+  parseMetadataStatement,
+  parsePivotOrUnpivot,
+  parseWithCtes,
+  splitTopLevelSetOps,
+} from './sqlParser';
 import { quoteIdent, stripLeadingComments, stripTrailingSemicolons } from './sqlScanner';
-import { traceExplainFallback } from './traceDmlAndExplain';
+import { traceDmlQuery } from './traceDml';
+import { traceExplainFallback } from './traceFallback';
+import { tracePivotQuery } from './tracePivot';
+import { traceMetadataQuery } from './traceScalarAndMeta';
 import { traceSelectQuery } from './traceSelect';
+import { traceSetOpQuery } from './traceSetOps';
 import type {
   ClauseId,
   QueryRunner,
@@ -19,6 +30,36 @@ import type {
   TraceStep,
   VizTable,
 } from './types';
+
+async function traceCteInnerStatement(
+  runner: QueryRunner,
+  rawSql: string,
+  startTime: number
+): Promise<QueryTraceResult> {
+  const clean = stripLeadingComments(stripTrailingSemicolons(rawSql));
+
+  const pivotStmt = parsePivotOrUnpivot(clean);
+  if (pivotStmt) {
+    return tracePivotQuery(runner, clean, pivotStmt, startTime);
+  }
+
+  const metaStmt = parseMetadataStatement(clean);
+  if (metaStmt) {
+    return traceMetadataQuery(runner, clean, metaStmt, startTime);
+  }
+
+  const setOps = splitTopLevelSetOps(clean);
+  if (setOps) {
+    return traceSetOpQuery(runner, clean, setOps, startTime);
+  }
+
+  const fromFirst = parseFromFirstSelect(clean);
+  if (fromFirst) {
+    return traceSelectQuery(runner, fromFirst, startTime);
+  }
+
+  return traceSelectQuery(runner, clean, startTime);
+}
 
 export async function traceCteQuery(
   runner: QueryRunner,
@@ -28,15 +69,27 @@ export async function traceCteQuery(
 ): Promise<QueryTraceResult> {
   const clean = stripTrailingSemicolons(sql);
   const parsed = parseWithCtes(clean);
-  if (!parsed || !/^\s*SELECT\b/i.test(stripLeadingComments(parsed.mainSql))) {
+  if (!parsed) {
     return traceExplainFallback(runner, clean, startTime);
   }
 
-  let finalRes;
-  try {
-    finalRes = await runArrowQuery(runner, clean);
-  } catch (err) {
-    return makeErrorResult(sql, err, startTime);
+  const cleanMain = stripLeadingComments(parsed.mainSql);
+  const dmlMainMatch = cleanMain.match(/^(INSERT|UPDATE|DELETE)\b/i);
+  const canTraceMain =
+    Boolean(dmlMainMatch) ||
+    /^(SELECT|FROM|PIVOT|UNPIVOT|SUMMARIZE|DESCRIBE|DESC|TABLE)\b/i.test(cleanMain) ||
+    cleanMain.startsWith('(');
+  if (!canTraceMain) {
+    return traceExplainFallback(runner, clean, startTime);
+  }
+
+  let finalRes: Awaited<ReturnType<typeof runArrowQuery>> | null = null;
+  if (!dmlMainMatch) {
+    try {
+      finalRes = await runArrowQuery(runner, clean);
+    } catch (err) {
+      return makeErrorResult(sql, err, startTime);
+    }
   }
 
   const cteSnapshots = new Map<string, VizTable>();
@@ -139,7 +192,7 @@ export async function traceCteQuery(
           let expandedBodySteps = false;
           if (!selfReferenced && !/^\s*WITH\b/i.test(stripLeadingComments(cte.bodySql))) {
             try {
-              const bodyTrace = await traceSelectQuery(runner, cte.bodySql, startTime);
+              const bodyTrace = await traceCteInnerStatement(runner, cte.bodySql, startTime);
               if (bodyTrace.kind === 'select-staged' && bodyTrace.steps.length > 0) {
                 bodyTrace.steps.forEach((st, sIdx) => {
                   const isLastOfCte = sIdx === bodyTrace.steps.length - 1;
@@ -203,9 +256,27 @@ export async function traceCteQuery(
         }
 
         const finalStageLabel = 'Final Query';
+        if (dmlMainMatch) {
+          const dmlKind = dmlMainMatch[1].toUpperCase() as 'INSERT' | 'UPDATE' | 'DELETE';
+          const dmlTrace = await traceDmlQuery(runner, cleanMain, dmlKind, startTime, true);
+          if (dmlTrace.kind === 'error') {
+            return { ...dmlTrace, sql };
+          }
+          for (const st of dmlTrace.steps) {
+            steps.push({ ...st, stageLabel: finalStageLabel });
+          }
+          return {
+            kind: 'dml-diff',
+            sql,
+            executionOrder: steps.map(s => s.id),
+            steps,
+            executionTimeMs: elapsedMs(startTime),
+          };
+        }
+
         let expandedFinalSteps = false;
         try {
-          const mainTrace = await traceSelectQuery(runner, parsed.mainSql, startTime);
+          const mainTrace = await traceCteInnerStatement(runner, parsed.mainSql, startTime);
           if (mainTrace.kind === 'select-staged' && mainTrace.steps.length > 0) {
             for (const st of mainTrace.steps) {
               const taggedSources = st.sourceTables.map(src =>
@@ -222,7 +293,7 @@ export async function traceCteQuery(
           // Fall back to materialized final step below
         }
 
-        if (!expandedFinalSteps) {
+        if (!expandedFinalSteps && finalRes) {
           const finalSources = await resolveUpstreamSlabs(parsed.mainSql);
           steps.push({
             id: 'SELECT',
