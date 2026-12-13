@@ -11,9 +11,9 @@ RepoType: git
 Repo: https://github.com/learnnishkaam/learn-duckdb.git
 
 Builds:
-  - versionName: 3.0.0
-    versionCode: 17
-    commit: bb01573c7942d4286e25b3a90d62f774faa8d430
+  - versionName: 3.1.0
+    versionCode: 18
+    commit: 8f8b596383613e21c21955608c6586cb9137a11b
     subdir: android/app
     nodejs: yes
     prebuild:

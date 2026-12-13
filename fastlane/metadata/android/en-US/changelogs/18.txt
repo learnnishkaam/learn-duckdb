@@ -1,0 +1,5 @@
+- Added Settings panel with UI sound effects toggle and 0-100% sound intensity slider.
+- Upgraded SQL Query Visualizer with detailed clause-by-clause CTE tracing and smoother canvas animations.
+- Fixed value truncation on long computed SQL expressions in the visualizer result table.
+- Added stable release update notifications and cleaner header navigation.
+- Refactored visualizer, mind map, and shared canvas camera internals for faster performance.
