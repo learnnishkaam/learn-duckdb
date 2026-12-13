@@ -51,7 +51,7 @@ GPG_TMP="$(mktemp -d)"
 chmod 700 "$GPG_TMP"
 trap 'rm -rf "$GPG_TMP" "$WORK_TMP" "$STAGE_DIR"' EXIT
 
-DEFAULT_KEY_DIR="/home/haider/Documents/Env & Key/learn-duckdb"
+DEFAULT_KEY_DIR="/home/haider/Documents/Env & Key/LearnNishkaam-Flatpak"
 SIGN_ARGS=()
 BUNDLE_SIGN_ARGS=()
 GPG_FPR=""
@@ -65,7 +65,10 @@ fi
 if [ -f "$GPG_TMP/private.asc" ]; then
   PASS="${FLATPAK_GPG_PASSPHRASE:-}"
   if [ -z "$PASS" ] && [ -f "$DEFAULT_KEY_DIR/flatpak-gpg-info.txt" ]; then
-    PASS="$(grep '^  FLATPAK_GPG_PASSPHRASE=' "$DEFAULT_KEY_DIR/flatpak-gpg-info.txt" | cut -d= -f2-)"
+    PASS="$(awk -F': ' '/^[[:space:]]*Passphrase:[[:space:]]*/ { sub(/^[[:space:]]*Passphrase:[[:space:]]*/, ""); print; exit }' "$DEFAULT_KEY_DIR/flatpak-gpg-info.txt")"
+    if [ -z "$PASS" ]; then
+      PASS="$(grep '^[[:space:]]*FLATPAK_GPG_PASSPHRASE=' "$DEFAULT_KEY_DIR/flatpak-gpg-info.txt" | head -n 1 | cut -d= -f2-)"
+    fi
   fi
 
   cat > "$GPG_TMP/gpg-agent.conf" <<EOF
