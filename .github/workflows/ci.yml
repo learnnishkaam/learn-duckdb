@@ -119,7 +119,16 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           cd android
-          ./gradlew assembleRelease --stacktrace
+          for attempt in 1 2 3; do
+            if ./gradlew assembleRelease --stacktrace; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "::warning::Gradle build attempt $attempt failed (possible transient Maven 429); retrying in 20s..."
+              sleep 20
+            fi
+          done
+          exit 1
 
       - name: Post-Build APK Sanity & Smoke Check
         run: |
