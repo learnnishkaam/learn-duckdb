@@ -1,24 +1,7 @@
-export type MindMapAccent =
-  | 'duck'
-  | 'teal'
-  | 'amber'
-  | 'blue'
-  | 'rose'
-  | 'purple'
-  | 'emerald'
-  | 'ink';
+import type { MindMapNode } from './types';
 
-export interface MindMapNode {
-  id: string;
-  label: string;
-  badge?: string;
-  accent?: MindMapAccent;
-  syntax?: string;
-  summary?: string;
-  exampleSql?: string;
-  cheatSheetId?: string;
-  children?: MindMapNode[];
-}
+export type { MindMapAccent, MindMapNode } from './types';
+export { collectIdsAtDepth, countDescendants } from './mindMapLayout';
 
 export const SQL_MIND_MAP_ROOT: MindMapNode = {
   id: 'root',
@@ -675,39 +658,3 @@ export const SQL_MIND_MAP_ROOT: MindMapNode = {
     },
   ],
 };
-
-export function collectAllBranchIds(node: MindMapNode, out: Set<string> = new Set()): Set<string> {
-  if (node.children && node.children.length > 0) {
-    out.add(node.id);
-    for (const child of node.children) {
-      collectAllBranchIds(child, out);
-    }
-  }
-  return out;
-}
-
-export function collectIdsAtDepth(
-  node: MindMapNode,
-  targetMinDepth: number,
-  depth = 0,
-  out: Set<string> = new Set()
-): Set<string> {
-  if (node.children && node.children.length > 0) {
-    if (depth >= targetMinDepth) {
-      out.add(node.id);
-    }
-    for (const child of node.children) {
-      collectIdsAtDepth(child, targetMinDepth, depth + 1, out);
-    }
-  }
-  return out;
-}
-
-export function countDescendants(node: MindMapNode): number {
-  if (!node.children || node.children.length === 0) return 0;
-  let total = 0;
-  for (const child of node.children) {
-    total += 1 + countDescendants(child);
-  }
-  return total;
-}

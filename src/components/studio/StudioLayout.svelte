@@ -2,8 +2,9 @@
   import { onMount, untrack } from 'svelte';
   import confetti from 'canvas-confetti';
   import { EXERCISES, MODULES, DATABASES } from '../../data/curriculum';
-  import { executeQuery, type QueryResult, resetDatabase, switchDatabase } from '../../engine/duckdb';
+  import { executeQuery, initDuckDB, type QueryResult, resetDatabase, switchDatabase } from '../../engine/duckdb';
   import { validateUserQuery, type ValidationFeedback } from '../../engine/validator';
+  import { playSound } from '../../utils/sound';
   import SqlEditor from './SqlEditor.svelte';
   import ResultsTable from './ResultsTable.svelte';
   import SchemaExplorer from './SchemaExplorer.svelte';
@@ -13,6 +14,7 @@
   import DialectCompatibility from './DialectCompatibility.svelte';
   import ModeSwitcher from '../common/ModeSwitcher.svelte';
   import QueryVisualizer from '../visualizer/QueryVisualizer.svelte';
+  import WindowControls from '../common/WindowControls.svelte';
   import logoUrl from '../../assets/logo.svg';
   import BookOpen from '@lucide/svelte/icons/book-open';
   import Sparkles from '@lucide/svelte/icons/sparkles';
@@ -33,6 +35,8 @@
     initialExerciseId?: string;
     onSwitchToPlayground?: () => void;
     onSwitchToCheatSheet?: () => void;
+    onOpenSettings?: () => void;
+    hasUpdateAvailable?: boolean;
   }
 
   let {
@@ -40,6 +44,8 @@
     initialExerciseId,
     onSwitchToPlayground,
     onSwitchToCheatSheet,
+    onOpenSettings,
+    hasUpdateAvailable = false,
   }: Props = $props();
 
   const STORAGE_KEY_COMPLETED = 'learn_duckdb_completed_exercises';
@@ -181,14 +187,16 @@
       await switchDatabase(currentExercise.db);
       const res = await executeQuery(editorSql.trim());
       queryResult = res;
-      traceTrigger += 1;
+      playSound('pop');
     } catch (err: any) {
+      playSound('error');
       feedback = {
         pass: false,
         message: `Query Error: ${err.message || String(err)}`,
         error: err.message,
       };
     } finally {
+      traceTrigger += 1;
       isRunning = false;
     }
   }
@@ -207,6 +215,7 @@
 
       if (validation.pass) {
         const usedAssistance = revealedHints > 0 || solutionViewed;
+        playSound('success');
 
         confetti({
           particleCount: 80,
@@ -245,8 +254,11 @@
             message: 'Exercise completed with hints. Solve independently anytime to earn full mastery!',
           };
         }
+      } else {
+        playSound('error');
       }
     } catch (err: any) {
+      playSound('error');
       feedback = {
         pass: false,
         message: err.message || 'Execution error during verification.',
@@ -420,6 +432,7 @@
 
   function handleHint() {
     revealedHints = Math.min(revealedHints + 1, maxHints);
+    playSound('pop');
   }
 
   function handleShowSolution() {
@@ -475,7 +488,7 @@
 
 <div class="min-h-screen flex flex-col bg-canvas text-ink">
   <!-- Studio Top Navigation Bar -->
-  <header class="relative h-14 border-b-3 border-ink bg-surface-card px-2 sm:px-4 flex items-center justify-between shadow-brutal-sm sticky top-0 z-40">
+  <header data-tauri-drag-region class="relative h-14 border-b-3 border-ink bg-surface-card px-2 sm:px-4 flex items-center justify-between shadow-brutal-sm sticky top-0 z-40">
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 z-10">
       <button
         type="button"
@@ -560,6 +573,8 @@
           <ChevronRight size={15} />
         </button>
       </div>
+
+      <WindowControls {onOpenSettings} hasUpdate={hasUpdateAvailable} />
     </div>
   </header>
 
@@ -826,7 +841,7 @@
             {:else}
               <QueryVisualizer
                 sql={editorSql}
-                mode="studio"
+                getRunner={async () => (await initDuckDB()).conn}
                 databaseKey={currentExercise.db}
                 {traceTrigger}
               />

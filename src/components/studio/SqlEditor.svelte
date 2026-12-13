@@ -261,6 +261,7 @@
       {#if !isPlayground && onCheck}
         <button
           type="button"
+          data-sound="none"
           onclick={onCheck}
           disabled={isChecking || isRunning || !safeValue.trim()}
           title="Check answer against exercise solution (Ctrl+Enter)"
@@ -273,6 +274,7 @@
 
       <button
         type="button"
+        data-sound="none"
         onclick={onRun}
         disabled={isRunning || isChecking || !safeValue.trim()}
         title={isPlayground ? 'Execute SQL query (Ctrl+Enter)' : 'Run query without validating'}
@@ -306,6 +308,7 @@
       {#if maxHints > 0 && hintCount < maxHints}
         <button
           type="button"
+          data-sound="none"
           onclick={onHint}
           class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 bg-slate-800 text-slate-200 border border-slate-600 hover:bg-slate-700 text-xs font-mono rounded-none cursor-pointer"
         >
@@ -327,6 +330,7 @@
 
       <button
         type="button"
+        data-sound="tick"
         onclick={handleFormat}
         disabled={!safeValue.trim()}
         title="Prettify SQL (Alt+Shift+F or Alt+F)"
@@ -337,6 +341,7 @@
 
       <button
         type="button"
+        data-sound="tick"
         onclick={onReset}
         title="Reset code"
         class="p-1.5 text-slate-400 hover:text-white transition-colors cursor-pointer"

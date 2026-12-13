@@ -1,7 +1,7 @@
 {
   "name": "learn-duckdb-web",
   "private": true,
-  "version": "3.0.0",
+  "version": "3.1.0",
   "author": "Haider Ali Tariq",
   "license": "GPL-3.0-or-later",
   "type": "module",
@@ -13,7 +13,12 @@
     "lint": "oxlint",
     "cap:sync": "npm run build && npx cap sync",
     "cap:open": "npx cap open android",
-    "cap:run": "npx cap run android"
+    "cap:run": "npx cap run android",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build --no-bundle",
+    "flatpak:build": "bash flatpak/build-flatpak.sh",
+    "flatpak:test": "bash flatpak/test-local.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",
@@ -38,6 +43,7 @@
   "devDependencies": {
     "@oxlint/plugins": "^1.95.0",
     "@sveltejs/vite-plugin-svelte": "^5.1.1",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/canvas-confetti": "^1.9.0",
     "autoprefixer": "^10.4.20",
     "oxlint": "^1.95.0",

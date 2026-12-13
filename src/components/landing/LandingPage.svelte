@@ -4,9 +4,11 @@
   import { cubicOut } from 'svelte/easing';
   import { MODULES, EXERCISES } from '../../data/curriculum';
   import { executeQuery, type QueryResult } from '../../engine/duckdb';
+  import { playSound } from '../../utils/sound';
   import BrandIcon from '../common/BrandIcon.svelte';
   import ParityBadge from '../common/ParityBadge.svelte';
   import CodeMirrorSql from '../common/CodeMirrorSql.svelte';
+  import WindowControls from '../common/WindowControls.svelte';
   import logoUrl from '../../assets/logo.svg';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import Sparkles from '@lucide/svelte/icons/sparkles';
@@ -23,9 +25,17 @@
     onStartLearning: (moduleId?: string) => void;
     onOpenPlayground?: () => void;
     onOpenCheatSheet?: () => void;
+    onOpenSettings?: () => void;
+    hasUpdateAvailable?: boolean;
   }
 
-  let { onStartLearning, onOpenPlayground, onOpenCheatSheet }: Props = $props();
+  let {
+    onStartLearning,
+    onOpenPlayground,
+    onOpenCheatSheet,
+    onOpenSettings,
+    hasUpdateAvailable = false,
+  }: Props = $props();
 
   const SIMPLE_HERO_QUERY = `SELECT 
   category, 
@@ -209,8 +219,10 @@ ORDER BY total_items DESC;`;
     try {
       const res = await executeQuery(queryToRun || demoQuery);
       demoResult = res;
+      playSound('pop');
     } catch (err: unknown) {
       console.error(err);
+      playSound('error');
     } finally {
       isRunningDemo = false;
     }
@@ -219,22 +231,22 @@ ORDER BY total_items DESC;`;
 
 <div class="min-h-screen bg-canvas text-ink flex flex-col font-sans">
   <!-- Top Banner & Header -->
-  <header class="border-b-3 border-ink bg-surface-card sticky top-0 z-30 shadow-brutal-sm">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between">
-      <div class="flex items-center gap-1.5 sm:gap-2.5">
+  <header data-tauri-drag-region class="h-14 border-b-3 border-ink bg-surface-card sticky top-0 z-30 shadow-brutal-sm flex items-center">
+    <div data-tauri-drag-region class="w-full px-3 sm:px-5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         <img src={logoUrl} alt="Learn DuckDB" class="w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0" />
         <span class="font-extrabold text-base sm:text-xl tracking-tight">Learn Duckdb</span>
         <span class="hidden xs:inline-block text-[10px] sm:text-[11px] font-mono font-bold bg-duck px-1.5 sm:px-2 py-0.5 border border-ink ml-0.5">
-          v3.0.0 WASM
+          v3.1.0 WASM
         </span>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-3">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         {#if onOpenCheatSheet}
           <button
             type="button"
             onclick={onOpenCheatSheet}
-            class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 bg-duck text-ink font-extrabold text-xs sm:text-sm border-2 border-ink shadow-brutal hover:bg-duck-hover active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer"
+            class="h-8 flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 bg-duck text-ink font-extrabold text-xs sm:text-sm border-2 border-ink shadow-brutal-xs hover:bg-duck-hover active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer"
             title="DuckDB Cheat Sheet & Reference"
           >
             <FileText size={14} class="text-ink" />
@@ -246,7 +258,7 @@ ORDER BY total_items DESC;`;
           href="https://github.com/learnnishkaam/learn-duckdb"
           target="_blank"
           rel="noreferrer"
-          class="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1.5 bg-surface-card font-extrabold text-xs sm:text-sm border-2 border-ink shadow-brutal hover:bg-slate-100 active:translate-x-0.5 active:translate-y-0.5 transition-all"
+          class="h-8 flex items-center gap-1 sm:gap-2 px-2.5 sm:px-3 bg-surface-card font-extrabold text-xs sm:text-sm border-2 border-ink shadow-brutal-xs hover:bg-slate-100 active:translate-x-0.5 active:translate-y-0.5 transition-all"
           title="GitHub repository"
         >
           <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -259,12 +271,14 @@ ORDER BY total_items DESC;`;
           href="https://buymeacoffee.com/haydermuhib"
           target="_blank"
           rel="noreferrer"
-          class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 bg-[#FFDD00] text-ink font-extrabold text-xs sm:text-sm border-2 border-ink shadow-brutal hover:bg-[#FFEA4D] active:translate-x-0.5 active:translate-y-0.5 transition-all"
+          class="h-8 flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 bg-[#FFDD00] text-ink font-extrabold text-xs sm:text-sm border-2 border-ink shadow-brutal-xs hover:bg-[#FFEA4D] active:translate-x-0.5 active:translate-y-0.5 transition-all"
         >
           <BrandIcon brand="buymeacoffee" className="w-4 h-4 fill-current shrink-0" />
           <span class="hidden sm:inline">Buy Me a Coffee</span>
           <span class="sm:hidden text-xs">Coffee</span>
         </a>
+
+        <WindowControls {onOpenSettings} hasUpdate={hasUpdateAvailable} />
       </div>
     </div>
   </header>

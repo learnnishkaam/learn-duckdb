@@ -1,8 +1,8 @@
 # learn-duckdb
 
-> Interactive browser-based SQL learning studio, live query visualizer, and DuckDB reference built with Svelte 5, DuckDB-Wasm, and Capacitor Android.
+> Interactive browser-based SQL learning studio, live query visualizer, and DuckDB reference built with Svelte 5, DuckDB-Wasm, Tauri v2 (Linux Flatpak), and Capacitor Android.
 
-learn-duckdb (v3.0.0) is an open-source, client-side SQL studio and analytical reference. It runs `@duckdb/duckdb-wasm` inside a dedicated browser Web Worker and reads query results through Apache Arrow, with zero backend servers, zero accounts, and zero telemetry.
+learn-duckdb (v3.1.0) is an open-source, client-side SQL studio and analytical reference. It runs `@duckdb/duckdb-wasm` inside a dedicated browser Web Worker and reads query results through Apache Arrow, with zero backend servers, zero accounts, and zero telemetry.
 
 ## Quick Start & Access
 
@@ -10,7 +10,7 @@ learn-duckdb (v3.0.0) is an open-source, client-side SQL studio and analytical r
 - Practice Studio: https://learnnishkaam.github.io/learn-duckdb/#studio
 - Interactive SQL Playground: https://learnnishkaam.github.io/learn-duckdb/#playground
 - Cheat Sheet & SQL Mind Map: https://learnnishkaam.github.io/learn-duckdb/#cheatsheet
-- Android APK Releases: https://github.com/learnnishkaam/learn-duckdb/releases/latest
+- Linux Desktop Flatpak & Android APK Releases: https://github.com/learnnishkaam/learn-duckdb/releases/latest
 - Terminal TUI (`cli` branch):
   ```bash
   uvx --from git+https://github.com/learnnishkaam/learn-duckdb.git@cli learn-duckdb
@@ -34,22 +34,23 @@ learn-duckdb (v3.0.0) is an open-source, client-side SQL studio and analytical r
    - Tracks completed exercises, assisted completions, exercise schema versions, and per-exercise SQL drafts in `localStorage`.
 
 3. **Interactive SQL Query Visualizer**:
-   - Traces SQL execution clause by clause (`FROM`, `JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `SELECT`, `LIMIT`) via `src/engine/queryTracer.ts`.
-   - Renders interactive source tables, intermediate joins/filters, and result tables with animated linking curves (`src/components/visualizer/SceneCanvas.svelte`), playback controls (`Start`, `Rewind`, step arrows, `Play/Pause`, `End`), hover/tap row-lineage tracing, fullscreen canvas mode, and two-finger pinch-to-zoom on mobile.
+   - Traces SQL execution clause by clause (`FROM`, `JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `SELECT`, `LIMIT`, and chained CTE pipelines) via `src/components/visualizer/tracer/`.
+   - Renders interactive source tables, intermediate joins/filters, grouped buckets, DuckDB plan nodes, and result tables with animated linking curves (`src/components/visualizer/SceneCanvas.svelte`), playback controls (`Start`, `Rewind`, step arrows, `Play/Pause`, `End`), hover/tap row-lineage tracing, fullscreen canvas mode, and smooth pan/zoom/pinch via shared 2D camera primitives (`src/components/common/canvas/`).
 
 4. **DuckDB Cheat Sheet & Interactive SQL Mind Map**:
    - 66+ searchable analytical SQL clauses, functions, and DuckDB superpowers with inline live execution (`Test Live`) and one-click Playground handoff (`Open in Playground`).
    - Quick ecosystem filters: **DuckDB Superpowers**, **Snowflake 1:1**, **Postgres 1:1**, **BigQuery 1:1**, and **Python / Arrow**.
-   - 6 expandable reference drawers: `strftime`/`strptime` (25 codes), `printf` (15 specifiers), Regex (16 patterns), Data Types (22 types), CLI Commands & PRAGMAs (17 entries), and Extensions (10 official extensions).
-   - **Interactive SQL & DuckDB Mind Map** (`src/components/cheatsheet/SqlMindMap.svelte`): zero-dependency Svelte 5 SVG tree covering DQL, DDL, DML & I/O, Strings & Regex, Dates & Time, Window & Stats, and Nested & Lambdas, with live filtering, branch expand/collapse, node syntax inspector, copyable SQL, fullscreen mode, and touch zoom.
+   - 6 expandable reference drawers (`src/components/cheatsheet/ReferenceDrawer.svelte`): `strftime`/`strptime` (25 codes), `printf` (15 specifiers), Regex (16 patterns), Data Types (22 types), CLI Commands & PRAGMAs (17 entries), and Extensions (10 official extensions).
+   - **Interactive SQL & DuckDB Mind Map** (`src/components/mindmap/SqlMindMap.svelte`): zero-dependency Svelte 5 SVG tree covering DQL, DDL, DML & I/O, Strings & Regex, Dates & Time, Window & Stats, and Nested & Lambdas, with live filtering, branch expand/collapse, node syntax inspector, copyable SQL, fullscreen mode, and touch zoom.
 
 5. **Isolated SQL Playground & File Ingestion**:
    - Runs on an isolated DuckDB instance (`src/engine/playgroundDuckdb.ts`) preloaded with `ecommerce_sales.csv` plus the `store`, `company`, and `school` catalogs.
    - Supports drag-and-drop local CSV, TSV, JSON, and Parquet uploads directly into DuckDB's in-browser virtual filesystem.
    - Result Explorer displays column type badges and opens nested JSON/STRUCT cells in a copyable modal inspector.
 
-6. **Cross-Platform Delivery**:
+6. **Settings, Sound Effects & Cross-Platform Delivery**:
    - Hosted on GitHub Pages via `.github/workflows/deploy-pages.yml`.
+   - Packaged as a GPG-signed Linux Flatpak (`io.github.learnnishkaam.LearnDuckDB`, Tauri v2 + GNOME 51 runtime) via `.github/workflows/flatpak-build.yml` with a custom frameless title bar, native canvas zoom routing, host browser link handling, native Linux audio playback (`paplay`/`pw-play`), Settings modal (sound toggle + 0–100% intensity slider), and a stable-only in-app updater with bottom-right notifications and live download/install progress bars.
    - Packaged as an offline-ready Android APK (`app.learnduckdb`, Capacitor 8) via `.github/workflows/ci.yml` with Android 12+ splash screen support, borderless adaptive icons, WebView swipe-back navigation, Fastlane metadata, and an F-Droid recipe (`fdroid/app.learnduckdb.yml`).
 
 ## Curriculum Modules (18 Modules, 151 Exercises)
@@ -90,8 +91,9 @@ learn-duckdb (v3.0.0) is an open-source, client-side SQL studio and analytical r
 - **Data Serialization**: `apache-arrow` (`^18.1.0`)
 - **SQL Editor**: CodeMirror 6 (`codemirror`, `@codemirror/lang-sql`, `@codemirror/theme-one-dark`)
 - **Icons & Styling**: `@lucide/svelte` (direct per-icon imports), Tailwind CSS v3.4, self-hosted `@fontsource` fonts (`Space Grotesk`, `Darker Grotesque`, `JetBrains Mono`)
+- **Desktop Shell**: Tauri v2 (`src-tauri/`) packaged as a GPG-signed Linux Flatpak (`io.github.learnnishkaam.LearnDuckDB`)
 - **Mobile Container**: `@capacitor/core` & `@capacitor/android` (`^8.6.0`)
-- **Testing & Type Checking**: Vitest v2.1 (16 test files, 127 tests including canonical execution of all 151 exercises and all 66+ cheat sheet queries against real DuckDB) and `svelte-check`
+- **Testing & Type Checking**: Vitest v2.1 (20 test files, 147 tests including canonical execution of all 151 exercises, all 66+ cheat sheet queries against real DuckDB, query tracer, mind map, camera, and stable-only updater checks) and `svelte-check`
 
 ## Documentation & Links
 

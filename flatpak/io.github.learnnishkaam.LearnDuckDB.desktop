@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Learn DuckDB
+Comment=Interactive SQL & DuckDB learning studio with offline DuckDB-Wasm engine
+Exec=learn-duckdb
+Icon=io.github.learnnishkaam.LearnDuckDB
+Terminal=false
+Type=Application
+Categories=Education;Development;Database;
+Keywords=SQL;DuckDB;Database;Analytics;Query;Data;
+StartupWMClass=learn-duckdb

@@ -9,11 +9,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/learnnishkaam/learn-duckdb/releases/latest"><img src="https://img.shields.io/badge/version-3.0.0-FFF000.svg?style=flat-square&labelColor=18181B&color=FFF000" alt="Version 3.0.0" /></a>
+  <a href="https://github.com/learnnishkaam/learn-duckdb/releases/latest"><img src="https://img.shields.io/badge/version-3.1.0-FFF000.svg?style=flat-square&labelColor=18181B&color=FFF000" alt="Version 3.1.0" /></a>
   <a href="https://svelte.dev"><img src="https://img.shields.io/badge/Svelte-5-FF3E00.svg?style=flat-square&labelColor=18181B" alt="Svelte 5" /></a>
   <a href="https://duckdb.org"><img src="https://img.shields.io/badge/engine-DuckDB--Wasm-FFF000.svg?style=flat-square&labelColor=18181B&color=FFF000" alt="DuckDB-Wasm" /></a>
   <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-5-3178C6.svg?style=flat-square&labelColor=18181B" alt="TypeScript 5" /></a>
-  <a href="https://vitest.dev"><img src="https://img.shields.io/badge/tests-127%20passed-16A34A.svg?style=flat-square&labelColor=18181B" alt="127 Tests Passed" /></a>
+  <a href="https://vitest.dev"><img src="https://img.shields.io/badge/tests-147%20passed-16A34A.svg?style=flat-square&labelColor=18181B" alt="147 Tests Passed" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3+-blue.svg?style=flat-square&labelColor=18181B" alt="License: GPLv3+" /></a>
 </p>
 
@@ -33,9 +33,13 @@
 
 ## Overview
 
-Learn Duckdb runs 151 analytical SQL exercises, a live query visualizer, a file-backed SQL playground, and an interactive DuckDB reference directly inside your browser or Android device. DuckDB executes as WebAssembly inside a dedicated Web Worker with no backend server, no account wall, and no telemetry. Your queries and local files stay on your machine.
+Learn Duckdb runs 151 analytical SQL exercises, a live query visualizer, a file-backed SQL playground, and an interactive DuckDB reference directly inside your browser, Linux desktop (Flatpak), or Android device. DuckDB executes as WebAssembly inside a dedicated Web Worker with no backend server, no account wall, and no telemetry. Your queries and local files stay on your machine.
 
 - **Web App:** [learnnishkaam.github.io/learn-duckdb](https://learnnishkaam.github.io/learn-duckdb/)
+- **Linux Desktop (Flatpak):** Signed `.flatpak` bundle (`io.github.learnnishkaam.LearnDuckDB`) on [GitHub Releases](https://github.com/learnnishkaam/learn-duckdb/releases/latest) with in-app stable updates:
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/learnnishkaam/learn-duckdb/main/install.sh | bash
+  ```
 - **Android APK:** Available on [GitHub Releases](https://github.com/learnnishkaam/learn-duckdb/releases/latest) (packaged via Capacitor)
 - **Terminal TUI:** The Python Textual edition lives on the [`cli`](https://github.com/learnnishkaam/learn-duckdb/tree/cli) branch
 
@@ -44,12 +48,12 @@ Learn Duckdb runs 151 analytical SQL exercises, a live query visualizer, a file-
 ## Features
 
 - **151 exercises across 18 modules:** Progress from basic `SELECT` projections through multi-table joins, aggregations, subqueries, window functions, DDL/DML, and recursive CTEs.
-- **Interactive SQL Query Visualizer:** Watch rows move across tables step by step through `FROM`, `JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, and `SELECT`. Includes playback controls (`Start`, `Rewind`, step arrows, `End`), row-lineage tracing on hover or tap, fullscreen mode, and pinch-to-zoom on mobile.
+- **Interactive SQL Query Visualizer:** Watch rows move across tables step by step through `FROM`, `JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `SELECT`, `LIMIT`, and chained CTE pipelines. Includes playback controls (`Start`, `Rewind`, step arrows, `End`), row-lineage tracing on hover or tap, fullscreen mode, and pinch-to-zoom on mobile and desktop.
 - **Interactive DuckDB Cheat Sheet & SQL Mind Map:** Search 66+ analytical functions, DuckDB superpowers (`COLUMNS()`, `LATERAL`, `bar()`, list comprehensions, `MERGE INTO`, `ASOF JOIN`), format specifiers, data types, CLI commands, and extensions—or switch to the interactive SQL Mind Map to browse DQL, DDL, DML, Regex, Dates, Window, and Nested clauses visually.
 - **SQL Playground with local file uploads:** Query preloaded schemas or drop in local CSV, TSV, JSON, and Parquet files. The Result Explorer handles 64-bit `BIGINT` values, displays column type badges (`BIGINT`, `STRUCT`, `LIST`), and opens nested JSON values in a copyable modal inspector.
 - **Modern analytical SQL:** Practice clauses native to DuckDB and cloud warehouses, including `GROUP BY ALL`, `SELECT * EXCLUDE`, `SELECT * REPLACE`, and `QUALIFY`.
 - **Fast local validation:** Checks query output against reference tables with typed comparisons, floating-point tolerance, and deterministic row matching.
-- **Offline-ready Svelte 5 + Android app:** Rebuilt on Svelte 5 with self-hosted fonts, local storage persistence for drafts and progress, and Capacitor Android packaging with native back-gesture support.
+- **Cross-platform offline apps (Web, Linux Flatpak, Android):** Built on Svelte 5 with self-hosted fonts, local storage persistence, Capacitor Android packaging with native back-gesture support, and a Tauri v2 Linux Flatpak desktop shell featuring a custom frameless title bar, UI sound effects with 0–100% intensity controls in Settings, and a stable-only in-app updater with live download progress.
 - **Keyboard-driven CodeMirror 6 editor:** Schema-aware SQL highlighting, formatting, and quick-run shortcuts.
 
 ---
@@ -60,7 +64,7 @@ Everything runs on client hardware. The Svelte 5 UI talks to `@duckdb/duckdb-was
 
 ```text
 +-----------------------------------------------------------------------+
-|                       Browser / Capacitor WebView                     |
+|                 Browser / Tauri Flatpak / Capacitor WebView             |
 |                                                                       |
 |   +--------------------------+         +--------------------------+   |
 |   |   Studio & Playground    |         |  Cheat Sheet & Mind Map  |   |
@@ -99,7 +103,7 @@ Everything runs on client hardware. The Svelte 5 UI talks to `@duckdb/duckdb-was
 
 | Property | SQLite (in-browser) | PostgreSQL (hosted container) | Learn Duckdb (DuckDB-Wasm) |
 |---|---|---|---|
-| Execution site | Browser (sql.js) | Remote cloud server | Browser / Android WebView (Web Worker) |
+| Execution site | Browser (sql.js) | Remote cloud server | Browser / Linux Flatpak / Android WebView (Web Worker) |
 | Typical query latency | 5 to 15 ms | 150 to 800 ms (network roundtrip) | Under 2 ms |
 | Processing model | Row-oriented | Row and columnar via extensions | Vectorized columnar OLAP |
 | `GROUP BY ALL` | No | No | Supported |
@@ -220,7 +224,7 @@ npm install
 # 3. Start local development server
 npm run dev
 
-# 4. Run the test suite (127 tests across 16 files)
+# 4. Run the test suite (147 tests across 20 files)
 npm test
 
 # 5. Type-check and build for production
@@ -228,6 +232,13 @@ npm run build
 
 # 6. Build and sync the Capacitor Android project
 npm run cap:sync
+
+# 7. Build the Tauri Linux binary and signed Flatpak bundle
+npm run tauri:build
+npm run flatpak:build
+
+# 8. Test the local Flatpak bundle in an isolated temporary sandbox
+npm run flatpak:test
 ```
 
 ---

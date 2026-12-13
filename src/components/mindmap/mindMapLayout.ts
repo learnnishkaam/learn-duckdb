@@ -1,45 +1,43 @@
-import type { MindMapAccent, MindMapNode } from '../../data/sqlMindMapData';
+import type {
+  MindMapAccent,
+  MindMapEdge,
+  MindMapLayout,
+  MindMapNode,
+  PositionedMindMapNode,
+} from './types';
 
-export interface PositionedMindMapNode {
-  id: string;
-  parentId: string | null;
-  ancestorIds: string[];
-  depth: number;
-  node: MindMapNode;
-  accent: MindMapAccent;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  hasChildren: boolean;
-  isCollapsed: boolean;
-  hiddenChildCount: number;
-  isMatch: boolean;
-}
-
-export interface MindMapEdge {
-  id: string;
-  fromId: string;
-  toId: string;
-  accent: MindMapAccent;
-  path: string;
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-}
-
-export interface MindMapLayout {
-  nodes: PositionedMindMapNode[];
-  edges: MindMapEdge[];
-  bounds: { minX: number; minY: number; maxX: number; maxY: number; w: number; h: number };
-  matchIds: Set<string>;
-}
+export type { MindMapEdge, MindMapLayout, PositionedMindMapNode } from './types';
 
 const NODE_H_BY_DEPTH = [44, 36, 32, 28];
 const COL_GAP_BY_DEPTH = [72, 64, 56, 48];
 const ROW_GAP_LEAF = 10;
 const ROW_GAP_BRANCH = 18;
+
+export function collectIdsAtDepth(
+  node: MindMapNode,
+  targetMinDepth: number,
+  depth = 0,
+  out: Set<string> = new Set()
+): Set<string> {
+  if (node.children && node.children.length > 0) {
+    if (depth >= targetMinDepth) {
+      out.add(node.id);
+    }
+    for (const child of node.children) {
+      collectIdsAtDepth(child, targetMinDepth, depth + 1, out);
+    }
+  }
+  return out;
+}
+
+export function countDescendants(node: MindMapNode): number {
+  if (!node.children || node.children.length === 0) return 0;
+  let total = 0;
+  for (const child of node.children) {
+    total += 1 + countDescendants(child);
+  }
+  return total;
+}
 
 function estimateNodeWidth(node: MindMapNode, depth: number, hasChildren: boolean, isCollapsed: boolean): number {
   const charW = depth === 0 ? 9.4 : depth === 1 ? 8.1 : depth === 2 ? 7.4 : 7.0;
@@ -52,9 +50,8 @@ function estimateNodeWidth(node: MindMapNode, depth: number, hasChildren: boolea
   return Math.max(minW, Math.min(maxW, raw));
 }
 
-function nodeMatchesSearch(node: MindMapNode, q: string): boolean {
-  if (!q) return false;
-  const lower = q.toLowerCase();
+function nodeMatchesSearch(node: MindMapNode, lower: string): boolean {
+  if (!lower) return false;
   if (node.label.toLowerCase().includes(lower)) return true;
   if (node.badge && node.badge.toLowerCase().includes(lower)) return true;
   if (node.syntax && node.syntax.toLowerCase().includes(lower)) return true;
@@ -68,11 +65,11 @@ function findMatchingAndAncestorIds(
 ): { matchIds: Set<string>; forceExpandIds: Set<string> } {
   const matchIds = new Set<string>();
   const forceExpandIds = new Set<string>();
-  const trimmed = searchQuery.trim();
-  if (!trimmed) return { matchIds, forceExpandIds };
+  const lower = searchQuery.trim().toLowerCase();
+  if (!lower) return { matchIds, forceExpandIds };
 
   function walk(node: MindMapNode, ancestors: string[]): boolean {
-    const selfHit = nodeMatchesSearch(node, trimmed);
+    const selfHit = nodeMatchesSearch(node, lower);
     if (selfHit) matchIds.add(node.id);
 
     let descendantHit = false;
@@ -114,15 +111,6 @@ interface InternalTree {
   y: number;
 }
 
-function countAllDirectAndIndirect(node: MindMapNode): number {
-  if (!node.children || node.children.length === 0) return 0;
-  let n = 0;
-  for (const c of node.children) {
-    n += 1 + countAllDirectAndIndirect(c);
-  }
-  return n;
-}
-
 export function computeMindMapLayout(
   root: MindMapNode,
   collapsedIds: Set<string>,
@@ -140,7 +128,7 @@ export function computeMindMapLayout(
     const accent = node.accent ?? inheritedAccent;
     const hasChildren = Boolean(node.children && node.children.length > 0);
     const isCollapsed = hasChildren && collapsedIds.has(node.id) && !forceExpandIds.has(node.id);
-    const hiddenChildCount = isCollapsed ? countAllDirectAndIndirect(node) : 0;
+    const hiddenChildCount = isCollapsed ? countDescendants(node) : 0;
     const h = NODE_H_BY_DEPTH[Math.min(depth, NODE_H_BY_DEPTH.length - 1)];
     const w = estimateNodeWidth(node, depth, hasChildren, isCollapsed);
 
@@ -154,14 +142,10 @@ export function computeMindMapLayout(
 
     const rowGap = depth <= 1 ? ROW_GAP_BRANCH : ROW_GAP_LEAF;
     let childrenTotalH = 0;
-    if (visibleChildren.length > 0) {
-      for (let i = 0; i < visibleChildren.length; i++) {
-        childrenTotalH += visibleChildren[i].subtreeHeight;
-        if (i < visibleChildren.length - 1) childrenTotalH += rowGap;
-      }
+    for (let i = 0; i < visibleChildren.length; i++) {
+      childrenTotalH += visibleChildren[i].subtreeHeight;
+      if (i < visibleChildren.length - 1) childrenTotalH += rowGap;
     }
-
-    const subtreeHeight = Math.max(h, childrenTotalH);
 
     return {
       node,
@@ -176,18 +160,18 @@ export function computeMindMapLayout(
       hiddenChildCount,
       isMatch: matchIds.has(node.id),
       children: visibleChildren,
-      subtreeHeight,
+      subtreeHeight: Math.max(h, childrenTotalH),
       x: 0,
       y: 0,
     };
   }
 
   const tree = buildTree(root, null, [], 0, 'ink');
-
   const nodes: PositionedMindMapNode[] = [];
   const edges: MindMapEdge[] = [];
+  const descendantIds = new Map<string, string[]>();
 
-  function assignCoords(item: InternalTree, x: number, topY: number) {
+  function assignCoords(item: InternalTree, x: number, topY: number): string[] {
     item.x = x;
     item.y = Math.round(topY + (item.subtreeHeight - item.h) / 2);
 
@@ -208,7 +192,10 @@ export function computeMindMapLayout(
       isMatch: item.isMatch,
     });
 
-    if (item.children.length === 0) return;
+    if (item.children.length === 0) {
+      descendantIds.set(item.node.id, []);
+      return [];
+    }
 
     const gapX = COL_GAP_BY_DEPTH[Math.min(item.depth, COL_GAP_BY_DEPTH.length - 1)];
     const childX = item.x + item.w + gapX;
@@ -223,20 +210,21 @@ export function computeMindMapLayout(
     let cursorY = topY + (item.subtreeHeight - childrenBlockH) / 2;
     const x1 = item.x + item.w;
     const y1 = item.y + item.h / 2;
+    const desc: string[] = [];
 
     for (const child of item.children) {
-      assignCoords(child, childX, cursorY);
+      const childDesc = assignCoords(child, childX, cursorY);
+      desc.push(child.node.id, ...childDesc);
+
       const x2 = child.x;
       const y2 = child.y + child.h / 2;
       const midX = x1 + (x2 - x1) * 0.52;
-      const path = `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`;
-
       edges.push({
         id: `${item.node.id}->${child.node.id}`,
         fromId: item.node.id,
         toId: child.node.id,
         accent: child.accent,
-        path,
+        path: `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`,
         x1,
         y1,
         x2,
@@ -245,6 +233,9 @@ export function computeMindMapLayout(
 
       cursorY += child.subtreeHeight + rowGap;
     }
+
+    descendantIds.set(item.node.id, desc);
+    return desc;
   }
 
   assignCoords(tree, 36, 36);
@@ -279,5 +270,6 @@ export function computeMindMapLayout(
       h: Math.max(160, maxY - minY),
     },
     matchIds,
+    descendantIds,
   };
 }

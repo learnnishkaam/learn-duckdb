@@ -10,6 +10,7 @@
     type PlaygroundTableSchema,
   } from '../../engine/playgroundDuckdb';
   import type { QueryResult } from '../../engine/duckdb';
+  import { playSound } from '../../utils/sound';
   import SqlEditor from '../studio/SqlEditor.svelte';
   import ResultsTable from '../studio/ResultsTable.svelte';
   import PlaygroundFileUploader from './PlaygroundFileUploader.svelte';
@@ -18,6 +19,7 @@
   import ConfirmModal from '../common/ConfirmModal.svelte';
   import ModeSwitcher from '../common/ModeSwitcher.svelte';
   import QueryVisualizer from '../visualizer/QueryVisualizer.svelte';
+  import WindowControls from '../common/WindowControls.svelte';
   import logoUrl from '../../assets/logo.svg';
   import BrandIcon from '../common/BrandIcon.svelte';
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
@@ -32,6 +34,8 @@
     onSwitchToExercises: () => void;
     onOpenCheatSheet?: () => void;
     initialQuery?: string;
+    onOpenSettings?: () => void;
+    hasUpdateAvailable?: boolean;
   }
 
   let {
@@ -39,6 +43,8 @@
     onSwitchToExercises,
     onOpenCheatSheet,
     initialQuery,
+    onOpenSettings,
+    hasUpdateAvailable = false,
   }: Props = $props();
 
   const DEFAULT_PLAYGROUND_SQL = `-- DuckDB Analytical Playground
@@ -138,15 +144,17 @@ SELECT * FROM ecommerce_sales LIMIT 10;`;
     try {
       const res = await executePlaygroundQuery(trimmed);
       queryResult = res;
-      traceTrigger += 1;
+      playSound('pop');
 
       if (/^(CREATE|DROP|ALTER)\b/i.test(trimmed)) {
         tables = await getPlaygroundTables();
       }
     } catch (err: any) {
+      playSound('error');
       errorMessage = err.message || 'Execution error';
       queryResult = null;
     } finally {
+      traceTrigger += 1;
       isRunning = false;
     }
   }
@@ -184,7 +192,9 @@ SELECT * FROM ecommerce_sales LIMIT 10;`;
 
       tables = await getPlaygroundTables();
       statusMessage = `Successfully imported ${files.length} ${files.length === 1 ? 'file' : 'files'} into DuckDB!`;
+      playSound('success');
     } catch (err: any) {
+      playSound('error');
       errorMessage = err.message || 'Failed to import files.';
     } finally {
       isUploading = false;
@@ -196,7 +206,9 @@ SELECT * FROM ecommerce_sales LIMIT 10;`;
       await removePlaygroundTable(tableName, fileName);
       tables = await getPlaygroundTables();
       statusMessage = `Table "${tableName}" deleted.`;
+      playSound('tick');
     } catch (err: any) {
+      playSound('error');
       errorMessage = `Failed to delete table: ${err.message}`;
     }
   }
@@ -221,7 +233,7 @@ SELECT * FROM ecommerce_sales LIMIT 10;`;
 
 <div class="min-h-screen flex flex-col bg-canvas text-ink">
   <!-- Top Header -->
-  <header class="relative h-14 border-b-3 border-ink bg-surface-card px-2 sm:px-4 flex items-center justify-between shadow-brutal-sm sticky top-0 z-40">
+  <header data-tauri-drag-region class="relative h-14 border-b-3 border-ink bg-surface-card px-2 sm:px-4 flex items-center justify-between shadow-brutal-sm sticky top-0 z-40">
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 z-10">
       <button
         type="button"
@@ -296,6 +308,8 @@ SELECT * FROM ecommerce_sales LIMIT 10;`;
       >
         <BrandIcon brand="buymeacoffee" className="w-3.5 h-3.5 fill-current shrink-0" />
       </a>
+
+      <WindowControls {onOpenSettings} hasUpdate={hasUpdateAvailable} />
     </div>
   </header>
 
@@ -468,8 +482,8 @@ SELECT * FROM ecommerce_sales LIMIT 10;`;
           {:else}
             <QueryVisualizer
               sql={editorSql}
-              mode="playground"
-              databaseKey={`pg_${tables.length}`}
+              getRunner={initPlayground}
+              databaseKey={`pg_${tables.map(t => `${t.name}:${t.rowCount}`).join(',')}`}
               {traceTrigger}
             />
           {/if}

@@ -5,10 +5,10 @@ import {
   collectIdsAtDepth,
   countDescendants,
   type MindMapNode,
-} from '../src/data/sqlMindMapData';
+} from '../src/components/mindmap/mindMapData';
 import { DUCKDB_CHEAT_SHEET_ITEMS } from '../src/data/duckdbCheatSheetData';
-import { computeMindMapLayout } from '../src/components/cheatsheet/mindMapLayout';
-import SqlMindMap from '../src/components/cheatsheet/SqlMindMap.svelte';
+import { computeMindMapLayout } from '../src/components/mindmap/mindMapLayout';
+import SqlMindMap from '../src/components/mindmap/SqlMindMap.svelte';
 
 function flattenNodes(node: MindMapNode, out: MindMapNode[] = []): MindMapNode[] {
   out.push(node);

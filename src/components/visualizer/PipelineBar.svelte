@@ -1,8 +1,7 @@
 <script lang="ts">
-  import type { ClauseId, TraceStep } from '../../engine/queryTracer';
+  import type { TraceStep } from './tracer';
 
   interface Props {
-    executionOrder: ClauseId[];
     steps: TraceStep[];
     activeStepIndex: number;
     onSelectStep: (index: number) => void;
@@ -11,7 +10,6 @@
   }
 
   let {
-    executionOrder,
     steps,
     activeStepIndex,
     onSelectStep,
@@ -19,42 +17,126 @@
     onTogglePlay,
   }: Props = $props();
 
-  function stepIndexForClause(clause: ClauseId): number {
-    return steps.findIndex(s => s.id === clause);
+  interface StageGroup {
+    label: string;
+    startIndex: number;
+    endIndex: number;
+    stepIndices: number[];
   }
+
+  let stageGroups = $derived.by<StageGroup[]>(() => {
+    if (!steps.some(s => Boolean(s.stageLabel))) return [];
+    const groups: StageGroup[] = [];
+    steps.forEach((st, idx) => {
+      const lbl = st.stageLabel || 'Query';
+      const last = groups[groups.length - 1];
+      if (last && last.label === lbl) {
+        last.endIndex = idx;
+        last.stepIndices.push(idx);
+      } else {
+        groups.push({ label: lbl, startIndex: idx, endIndex: idx, stepIndices: [idx] });
+      }
+    });
+    return groups;
+  });
+
+  let activeStageGroup = $derived.by<StageGroup | null>(() => {
+    if (stageGroups.length === 0) return null;
+    return (
+      stageGroups.find(g => activeStepIndex >= g.startIndex && activeStepIndex <= g.endIndex) ??
+      stageGroups[0]
+    );
+  });
 
   let isAtEnd = $derived(steps.length > 0 && activeStepIndex >= steps.length - 1);
 </script>
 
-<div class="pb-bar">
-  <div class="pb-clauses">
-    <span class="pb-label">Execution order</span>
-    {#each executionOrder as clause, idx}
-      {@const targetIdx = stepIndexForClause(clause)}
-      {@const isCurrent = targetIdx === activeStepIndex}
-      {@const isPast = targetIdx !== -1 && targetIdx < activeStepIndex}
-      {#if idx > 0}
-        <span class="pb-sep" aria-hidden="true">→</span>
-      {/if}
-      <button
-        type="button"
-        disabled={targetIdx === -1}
-        onclick={() => targetIdx !== -1 && onSelectStep(targetIdx)}
-        class="pb-clause {isCurrent ? 'is-current' : isPast ? 'is-past' : ''}"
-      >
-        {clause}
-      </button>
-    {/each}
+<div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink bg-surface px-3 py-2">
+  <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+    {#if stageGroups.length > 1 && activeStageGroup}
+      <div class="flex flex-wrap items-center gap-1 border-b border-dashed border-ink/20 pb-1.5">
+        <span class="mr-1 font-sans text-[11px] font-extrabold text-ink-muted">CTE pipeline</span>
+        {#each stageGroups as grp, gIdx}
+          {@const isCurrentStage = grp.label === activeStageGroup.label}
+          {@const isPastStage = grp.endIndex < activeStepIndex}
+          {#if gIdx > 0}
+            <span class="text-[11px] text-slate-400 select-none" aria-hidden="true">→</span>
+          {/if}
+          <button
+            type="button"
+            onclick={() => onSelectStep(grp.endIndex)}
+            title={`Jump to ${grp.label} (${grp.stepIndices.length} step${grp.stepIndices.length === 1 ? '' : 's'})`}
+            class="inline-flex items-center gap-1 border-2 px-2 py-0.5 font-mono text-[11px] font-extrabold transition-colors cursor-pointer {isCurrentStage
+              ? 'border-ink bg-ink text-duck shadow-[2px_2px_0_#fec62e]'
+              : isPastStage
+              ? 'border-emerald-700 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+              : 'border-slate-300 bg-[#f3efe6] text-ink-muted hover:border-ink hover:text-ink'}"
+          >
+            {grp.label}
+            {#if grp.stepIndices.length > 1}
+              <span class="border border-current/35 px-1 text-[9.5px] opacity-85">
+                {grp.stepIndices.length}
+              </span>
+            {/if}
+          </button>
+        {/each}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1">
+        <span class="mr-1 font-sans text-[11px] font-extrabold text-ink-muted">Execution order</span>
+        {#each activeStageGroup.stepIndices as stepIdx, localIdx}
+          {@const clause = steps[stepIdx].id}
+          {@const isCurrent = stepIdx === activeStepIndex}
+          {@const isPast = stepIdx < activeStepIndex}
+          {#if localIdx > 0}
+            <span class="text-[11px] text-slate-400 select-none" aria-hidden="true">→</span>
+          {/if}
+          <button
+            type="button"
+            onclick={() => onSelectStep(stepIdx)}
+            class="border-2 px-2 py-0.5 font-mono text-[11px] font-extrabold transition-colors cursor-pointer {isCurrent
+              ? 'border-ink bg-duck text-ink shadow-[2px_2px_0_#111827]'
+              : isPast
+              ? 'border-emerald-700 bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+              : 'border-slate-300 bg-surface text-ink-muted hover:border-ink hover:text-ink'}"
+          >
+            {clause}
+          </button>
+        {/each}
+      </div>
+    {:else}
+      <div class="flex flex-wrap items-center gap-1">
+        <span class="mr-1 font-sans text-[11px] font-extrabold text-ink-muted">Execution order</span>
+        {#each steps as st, idx}
+          {@const isCurrent = idx === activeStepIndex}
+          {@const isPast = idx < activeStepIndex}
+          {#if idx > 0}
+            <span class="text-[11px] text-slate-400 select-none" aria-hidden="true">→</span>
+          {/if}
+          <button
+            type="button"
+            onclick={() => onSelectStep(idx)}
+            class="border-2 px-2 py-0.5 font-mono text-[11px] font-extrabold transition-colors cursor-pointer {isCurrent
+              ? 'border-ink bg-duck text-ink shadow-[2px_2px_0_#111827]'
+              : isPast
+              ? 'border-emerald-700 bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+              : 'border-slate-300 bg-surface text-ink-muted hover:border-ink hover:text-ink'}"
+          >
+            {st.id}
+          </button>
+        {/each}
+      </div>
+    {/if}
   </div>
 
   {#if steps.length > 1}
-    <div class="pb-controls">
+    <div class="flex shrink-0 items-center gap-1">
       <button
         type="button"
         disabled={activeStepIndex <= 0}
         onclick={() => onSelectStep(0)}
-        class="pb-btn"
         title="Jump to start (original tables)"
+        class="border-2 border-ink bg-surface px-2 py-0.5 font-mono text-[11px] font-extrabold text-ink shadow-[2px_2px_0_#111827] transition-colors hover:bg-duck disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none cursor-pointer"
       >
         Start
       </button>
@@ -62,17 +144,19 @@
         type="button"
         disabled={activeStepIndex <= 0}
         onclick={() => onSelectStep(Math.max(0, activeStepIndex - 1))}
-        class="pb-btn"
         title="Previous step"
         aria-label="Previous step"
+        class="border-2 border-ink bg-surface px-2 py-0.5 font-mono text-[11px] font-extrabold text-ink shadow-[2px_2px_0_#111827] transition-colors hover:bg-duck disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none cursor-pointer"
       >
         ←
       </button>
       <button
         type="button"
         onclick={onTogglePlay}
-        class="pb-btn {isPlaying ? 'pb-pause' : 'pb-play'}"
         title={isPlaying ? 'Pause playback' : isAtEnd ? 'Rewind and play from start to end' : 'Play forward'}
+        class="border-2 border-ink px-2.5 py-0.5 font-mono text-[11px] font-extrabold shadow-[2px_2px_0_#111827] transition-colors cursor-pointer {isPlaying
+          ? 'bg-amber-600 text-surface hover:bg-amber-700'
+          : 'bg-duck text-ink hover:bg-[#eab308]'}"
       >
         {isPlaying ? 'Pause' : isAtEnd ? 'Rewind' : 'Play'}
       </button>
@@ -80,9 +164,9 @@
         type="button"
         disabled={isAtEnd}
         onclick={() => onSelectStep(Math.min(steps.length - 1, activeStepIndex + 1))}
-        class="pb-btn"
         title="Next step"
         aria-label="Next step"
+        class="border-2 border-ink bg-surface px-2 py-0.5 font-mono text-[11px] font-extrabold text-ink shadow-[2px_2px_0_#111827] transition-colors hover:bg-duck disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none cursor-pointer"
       >
         →
       </button>
@@ -90,158 +174,11 @@
         type="button"
         disabled={isAtEnd}
         onclick={() => onSelectStep(steps.length - 1)}
-        class="pb-btn"
         title="Jump to end (final output)"
+        class="border-2 border-ink bg-surface px-2 py-0.5 font-mono text-[11px] font-extrabold text-ink shadow-[2px_2px_0_#111827] transition-colors hover:bg-duck disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none cursor-pointer"
       >
         End
       </button>
     </div>
   {/if}
 </div>
-
-<style>
-  .pb-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 12px;
-    background: #ffffff;
-    border-bottom: 2px solid #111827;
-  }
-  .pb-clauses {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 5px;
-  }
-  .pb-label {
-    font-size: 11px;
-    font-weight: 700;
-    color: #4b5563;
-    margin-right: 4px;
-  }
-  .pb-sep {
-    color: #9ca3af;
-    font-size: 11px;
-    font-weight: 700;
-    user-select: none;
-  }
-  .pb-clause {
-    padding: 3px 8px;
-    border-radius: 0;
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 11px;
-    font-weight: 700;
-    border: 2px solid #d1d5db;
-    background: #f3efe6;
-    color: #4b5563;
-    cursor: pointer;
-    transition: background-color 0.12s, border-color 0.12s, color 0.12s;
-  }
-  .pb-clause:hover:not(:disabled) {
-    border-color: #111827;
-    color: #111827;
-  }
-  .pb-clause.is-past {
-    background: #dcfce7;
-    border-color: #15803d;
-    color: #15803d;
-  }
-  .pb-clause.is-current {
-    background: #fec62e;
-    border-color: #111827;
-    color: #111827;
-    box-shadow: 2px 2px 0 #111827;
-    font-weight: 800;
-  }
-
-  .pb-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 5px;
-  }
-  .pb-btn {
-    padding: 3px 9px;
-    border-radius: 0;
-    font-size: 11px;
-    font-weight: 700;
-    border: 2px solid #111827;
-    background: #ffffff;
-    color: #111827;
-    cursor: pointer;
-    transition: background-color 0.12s, transform 0.1s;
-  }
-  .pb-btn:hover:not(:disabled) {
-    background: #fff9e6;
-  }
-  .pb-btn:active:not(:disabled) {
-    transform: translate(1px, 1px);
-  }
-  .pb-btn:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-    border-color: #9ca3af;
-  }
-  .pb-play {
-    background: #fec62e;
-    color: #111827;
-    box-shadow: 2px 2px 0 #111827;
-    font-weight: 800;
-  }
-  .pb-play:hover:not(:disabled) {
-    background: #e5b025;
-  }
-  .pb-pause {
-    background: #fee2e2;
-    color: #b91c1c;
-    border-color: #111827;
-    box-shadow: 2px 2px 0 #111827;
-    font-weight: 800;
-  }
-
-  @media (max-width: 640px) {
-    .pb-bar {
-      padding: 8px 10px;
-      gap: 8px;
-    }
-
-    .pb-clauses {
-      width: 100%;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 2px;
-    }
-
-    .pb-clauses::-webkit-scrollbar {
-      display: none;
-    }
-
-    .pb-label {
-      display: none;
-    }
-
-    .pb-clause {
-      flex-shrink: 0;
-      padding: 4px 8px;
-      font-size: 10.5px;
-    }
-
-    .pb-controls {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 5px;
-    }
-
-    .pb-btn {
-      min-height: 32px;
-      padding: 4px 6px;
-      text-align: center;
-      font-size: 11px;
-    }
-  }
-</style>

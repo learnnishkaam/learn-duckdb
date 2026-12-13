@@ -1,0 +1,32 @@
+id: io.github.learnnishkaam.LearnDuckDB
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: learn-duckdb
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --share=ipc
+  - --share=network
+  - --socket=pulseaudio
+  - --filesystem=xdg-run/pipewire-0
+  - --talk-name=org.freedesktop.Flatpak
+  - --filesystem=xdg-download:ro
+  - --filesystem=xdg-documents:ro
+
+modules:
+  - name: learn-duckdb
+    buildsystem: simple
+    sources:
+      - type: dir
+        path: stage
+    build-commands:
+      - install -Dm755 learn-duckdb /app/bin/learn-duckdb
+      - install -Dm644 io.github.learnnishkaam.LearnDuckDB.desktop /app/share/applications/io.github.learnnishkaam.LearnDuckDB.desktop
+      - install -Dm644 io.github.learnnishkaam.LearnDuckDB.metainfo.xml /app/share/metainfo/io.github.learnnishkaam.LearnDuckDB.metainfo.xml
+      - install -Dm644 icons/32x32.png /app/share/icons/hicolor/32x32/apps/io.github.learnnishkaam.LearnDuckDB.png
+      - install -Dm644 icons/128x128.png /app/share/icons/hicolor/128x128/apps/io.github.learnnishkaam.LearnDuckDB.png
+      - install -Dm644 icons/256x256.png /app/share/icons/hicolor/256x256/apps/io.github.learnnishkaam.LearnDuckDB.png
+      - install -Dm644 icons/512x512.png /app/share/icons/hicolor/512x512/apps/io.github.learnnishkaam.LearnDuckDB.png
+      - install -Dm644 icons/io.github.learnnishkaam.LearnDuckDB.svg /app/share/icons/hicolor/scalable/apps/io.github.learnnishkaam.LearnDuckDB.svg

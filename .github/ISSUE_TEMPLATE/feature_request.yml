@@ -1,5 +1,5 @@
 name: Feature Request
-description: Suggest a new feature, SQL exercise, visualizer improvement, or cheat sheet addition
+description: Suggest a new app feature, visualizer improvement, playground tool, or UI enhancement
 title: "[Feature]: "
 labels: ["enhancement"]
 body:

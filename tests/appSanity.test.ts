@@ -192,10 +192,10 @@ describe('Application Sanity & Health Checks', () => {
       }
 
       const landingContent = fs.readFileSync(landingPath, 'utf8');
-      expect(landingContent).toContain('v3.0.0 WASM');
+      expect(landingContent).toContain('v3.1.0 WASM');
 
       const cheatContent = fs.readFileSync(cheatSheetPath, 'utf8');
-      expect(cheatContent).toContain('v3.0.0 Reference');
+      expect(cheatContent).toContain('v3.1.0 Reference');
     });
 
     it('should render active views directly without hidden visitedViews white-screen regression', () => {

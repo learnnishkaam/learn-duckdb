@@ -8,6 +8,22 @@
   import StudioLayout from './components/studio/StudioLayout.svelte';
   import PlaygroundLayout from './components/playground/PlaygroundLayout.svelte';
   import CheatSheetPage from './components/cheatsheet/CheatSheetPage.svelte';
+  import SettingsModal from './components/common/SettingsModal.svelte';
+  import UpdateToast from './components/common/UpdateToast.svelte';
+  import { installButtonSoundListener, playSound } from './utils/sound';
+  import {
+    CURRENT_WEB_VERSION,
+    checkStableUpdate,
+    dismissUpdateVersion,
+    getAppVersion,
+    installFlatpakUpdate,
+    isAutoUpdateCheckEnabled,
+    isDismissedUpdateVersion,
+    isFlatpakDesktop,
+    listenToUpdateProgress,
+    type StableUpdateInfo,
+    type UpdateProgress,
+  } from './utils/updater';
 
   function getInitialView(): AppView {
     if (typeof window !== 'undefined') {
@@ -27,7 +43,80 @@
       (window.location.hash === '#cheatsheet' || window.location.hash === '#cheat-sheet')
   );
 
+  // Settings & Stable-Only Updater State
+  let isSettingsOpen = $state(false);
+  let currentVersion = $state(CURRENT_WEB_VERSION);
+  let isFlatpak = $state(false);
+  let updateInfo = $state<StableUpdateInfo | null>(null);
+  let checkingUpdate = $state(false);
+  let checkedOnce = $state(false);
+  let updating = $state(false);
+  let updateProgress = $state<UpdateProgress | null>(null);
+  let updateError = $state<string | null>(null);
+  let updateDismissed = $state(false);
+
+  const hasAvailableUpdate = $derived(Boolean(updateInfo?.available));
+
   let cheatSheetScrollY = 0;
+
+  async function runUpdateCheck(silent: boolean) {
+    if (checkingUpdate || updating) return;
+    if (!silent) {
+      updateError = null;
+    }
+    checkingUpdate = true;
+    try {
+      const info = await checkStableUpdate();
+      currentVersion = info.currentVersion;
+      updateInfo = info;
+      checkedOnce = true;
+
+      if (info.available) {
+        updateDismissed = silent ? isDismissedUpdateVersion(info.latestVersion) : false;
+        if (!silent) playSound('pop');
+      } else if (!silent) {
+        playSound('tick');
+      }
+    } catch (err: unknown) {
+      if (!silent) {
+        updateError =
+          err instanceof Error ? err.message : 'Unable to reach GitHub releases right now.';
+        playSound('error');
+      }
+    } finally {
+      checkingUpdate = false;
+    }
+  }
+
+  async function handleInstallUpdate() {
+    if (updating || !updateInfo?.available || !updateInfo.flatpakUrl) return;
+    updating = true;
+    updateError = null;
+    updateDismissed = false;
+    updateProgress = {
+      stage: 'downloading',
+      percent: 0,
+      downloaded: 0,
+      total: updateInfo.flatpakSize,
+    };
+
+    try {
+      await installFlatpakUpdate(updateInfo.flatpakUrl, updateInfo.flatpakSize);
+    } catch (err: unknown) {
+      updating = false;
+      updateProgress = null;
+      updateError =
+        err instanceof Error ? err.message : 'Flatpak update installation failed.';
+      playSound('error');
+    }
+  }
+
+  function handleDismissUpdate() {
+    updateDismissed = true;
+    if (updateInfo?.latestVersion) {
+      dismissUpdateVersion(updateInfo.latestVersion);
+    }
+  }
 
   onMount(() => {
     const handleHashChange = () => {
@@ -50,8 +139,45 @@
     };
 
     window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    const uninstallButtonSounds = installButtonSoundListener();
+
+    let unlistenProgress = () => {};
+    let disposed = false;
+
+    void getAppVersion().then((v) => {
+      if (!disposed) currentVersion = v;
+    });
+    void isFlatpakDesktop().then((flag) => {
+      if (!disposed) isFlatpak = flag;
+    });
+    void listenToUpdateProgress((progress) => {
+      if (!disposed) updateProgress = progress;
+    }).then((unlisten) => {
+      if (disposed) {
+        unlisten();
+      } else {
+        unlistenProgress = unlisten;
+      }
+    });
+
+    const startupCheckTimer = isAutoUpdateCheckEnabled()
+      ? setTimeout(() => {
+          if (!disposed) void runUpdateCheck(true);
+        }, 2200)
+      : null;
+
+    return () => {
+      disposed = true;
+      window.removeEventListener('hashchange', handleHashChange);
+      uninstallButtonSounds();
+      unlistenProgress();
+      if (startupCheckTimer !== null) clearTimeout(startupCheckTimer);
+    };
   });
+
+  function handleOpenSettings() {
+    isSettingsOpen = true;
+  }
 
   function handleStartLearning(exerciseId?: string) {
     selectedExerciseId = exerciseId;
@@ -107,6 +233,8 @@
       onStartLearning={handleStartLearning}
       onOpenPlayground={() => handleOpenPlayground()}
       onOpenCheatSheet={handleOpenCheatSheet}
+      onOpenSettings={handleOpenSettings}
+      hasUpdateAvailable={hasAvailableUpdate}
     />
   {/if}
 
@@ -116,6 +244,8 @@
       initialExerciseId={selectedExerciseId}
       onSwitchToPlayground={() => handleOpenPlayground()}
       onSwitchToCheatSheet={handleOpenCheatSheet}
+      onOpenSettings={handleOpenSettings}
+      hasUpdateAvailable={hasAvailableUpdate}
     />
   {/if}
 
@@ -125,6 +255,8 @@
       onSwitchToExercises={() => handleStartLearning()}
       onOpenCheatSheet={returnToCheatSheet ? handleBackToCheatSheet : handleOpenCheatSheet}
       initialQuery={playgroundInitialQuery}
+      onOpenSettings={handleOpenSettings}
+      hasUpdateAvailable={hasAvailableUpdate}
     />
   {/if}
 
@@ -134,7 +266,36 @@
         onBackToHome={handleBackToLanding}
         onOpenPlayground={(query) => handleOpenPlayground(query, true)}
         onStartLearning={() => handleStartLearning()}
+        onOpenSettings={handleOpenSettings}
+        hasUpdateAvailable={hasAvailableUpdate}
       />
     </div>
   {/if}
+
+  <SettingsModal
+    isOpen={isSettingsOpen}
+    onClose={() => (isSettingsOpen = false)}
+    {currentVersion}
+    {isFlatpak}
+    {updateInfo}
+    {checkingUpdate}
+    {updating}
+    {updateProgress}
+    {updateError}
+    {checkedOnce}
+    onCheckForUpdates={() => runUpdateCheck(false)}
+    onInstallUpdate={handleInstallUpdate}
+  />
+
+  <UpdateToast
+    {updateInfo}
+    {isFlatpak}
+    dismissed={updateDismissed}
+    {updating}
+    {updateProgress}
+    {updateError}
+    onDismiss={handleDismissUpdate}
+    onInstallUpdate={handleInstallUpdate}
+    onOpenSettings={handleOpenSettings}
+  />
 </div>

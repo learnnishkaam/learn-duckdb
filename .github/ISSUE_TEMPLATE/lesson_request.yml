@@ -1,0 +1,71 @@
+name: Lesson / Curriculum Request
+description: Request a new SQL lesson, challenge, or module, or suggest a change to an existing exercise
+title: "[Lesson]: "
+labels: ["curriculum"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Want to propose a new SQL lesson or improve an existing challenge in the Learn DuckDB curriculum? Share the details below.
+
+  - type: dropdown
+    id: request_type
+    attributes:
+      label: Request Type
+      options:
+        - New Lesson / Exercise
+        - New Module / Topic
+        - Improve or Clarify an Existing Exercise
+        - Fix Exercise Prompt, Hint, or Validation Check
+        - New Dataset / Schema Scenario
+        - Cheat Sheet / SQL Mind Map Topic
+    validations:
+      required: true
+
+  - type: input
+    id: existing_ref
+    attributes:
+      label: Module or Exercise (if updating an existing lesson)
+      description: Leave blank if you are proposing a brand-new lesson or module.
+      placeholder: e.g., Module 07 — Window Functions, Exercise 42
+    validations:
+      required: false
+
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Target Difficulty
+      options:
+        - Beginner
+        - Intermediate
+        - Advanced
+        - Real-World / Interview Challenge
+        - Not sure
+    validations:
+      required: false
+
+  - type: textarea
+    id: details
+    attributes:
+      label: What should be added or changed?
+      description: Describe the SQL concept, learning goal, or what feels unclear or needs updating in the current lesson.
+      placeholder: Explain the skill learners should practice, or describe the exact change you want to see...
+    validations:
+      required: true
+
+  - type: textarea
+    id: example_sql
+    attributes:
+      label: Sample SQL, DuckDB feature, or expected output (optional)
+      description: Paste an example query, DuckDB clause (e.g., QUALIFY, ASOF JOIN, PIVOT, macros), or sample schema if you have one in mind.
+      render: sql
+    validations:
+      required: false
+
+  - type: textarea
+    id: references
+    attributes:
+      label: Additional context or references
+      description: Add links to DuckDB docs, real-world analytics scenarios, or related exercises.
+    validations:
+      required: false

@@ -13,11 +13,14 @@
   } from '../../data/duckdbCheatSheetData';
   import type { CheatSheetCategory, CheatSheetItem } from '../../types/cheatsheet';
   import { executeQuery, type QueryResult } from '../../engine/duckdb';
+  import { playSound } from '../../utils/sound';
   import BrandIcon from '../common/BrandIcon.svelte';
   import ParityBadge from '../common/ParityBadge.svelte';
   import ModeSwitcher from '../common/ModeSwitcher.svelte';
   import SqlCodeBlock from '../common/SqlCodeBlock.svelte';
-  import SqlMindMap from './SqlMindMap.svelte';
+  import SqlMindMap from '../mindmap/SqlMindMap.svelte';
+  import ReferenceDrawer from './ReferenceDrawer.svelte';
+  import WindowControls from '../common/WindowControls.svelte';
   import logoUrl from '../../assets/logo.svg';
   import Search from '@lucide/svelte/icons/search';
   import X from '@lucide/svelte/icons/x';
@@ -47,6 +50,8 @@
     onBackToHome: () => void;
     onOpenPlayground?: (initialQuery?: string) => void;
     onStartLearning?: () => void;
+    onOpenSettings?: () => void;
+    hasUpdateAvailable?: boolean;
   }
 
   type ReferenceTab = 'strftime' | 'printf' | 'regex' | 'types' | 'cli' | 'extensions' | null;
@@ -65,7 +70,13 @@
     | 'window'
     | 'nested';
 
-  let { onBackToHome, onOpenPlayground, onStartLearning }: Props = $props();
+  let {
+    onBackToHome,
+    onOpenPlayground,
+    onStartLearning,
+    onOpenSettings,
+    hasUpdateAvailable = false,
+  }: Props = $props();
 
   let searchQuery = $state(
     typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('q') || '' : ''
@@ -168,6 +179,7 @@
   function handleCopy(text: string, id: string) {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text);
+      playSound('pop');
       copiedId = id;
       setTimeout(() => {
         if (copiedId === id) copiedId = null;
@@ -180,6 +192,7 @@
       const next = { ...inlineResults };
       delete next[item.id];
       inlineResults = next;
+      playSound('tick');
       return;
     }
 
@@ -191,8 +204,10 @@
     try {
       const res = await executeQuery(item.exampleSql);
       inlineResults = { ...inlineResults, [item.id]: res };
+      playSound('pop');
     } catch (err: any) {
       console.error(err);
+      playSound('error');
       inlineErrors = {
         ...inlineErrors,
         [item.id]: err.message || 'Error executing query in DuckDB-Wasm',
@@ -247,7 +262,7 @@
 
 <div class="min-h-screen bg-canvas text-ink flex flex-col font-sans selection:bg-duck selection:text-ink">
   <!-- Top Navigation Bar -->
-  <header class="relative h-14 border-b-3 border-ink bg-surface-card px-2 sm:px-4 flex items-center justify-between shadow-brutal-sm sticky top-0 z-40">
+  <header data-tauri-drag-region class="relative h-14 border-b-3 border-ink bg-surface-card px-2 sm:px-4 flex items-center justify-between shadow-brutal-sm sticky top-0 z-40">
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 z-10">
       <button
         type="button"
@@ -275,11 +290,13 @@
         DuckDB Cheat Sheet
       </span>
       <span class="hidden sm:inline-block text-[10px] bg-duck px-1.5 py-0.2 font-mono font-bold border border-ink">
-        v3.0.0 Reference
+        v3.1.0 Reference
       </span>
     </div>
 
-    <div class="flex items-center gap-1 sm:gap-2 shrink-0 z-10"></div>
+    <div class="flex items-center gap-1 sm:gap-2 shrink-0 z-10">
+      <WindowControls {onOpenSettings} hasUpdate={hasUpdateAvailable} />
+    </div>
   </header>
 
   <!-- Hero Header -->
@@ -605,261 +622,12 @@
         </div>
       </div>
 
-      <!-- Expanded strftime Table -->
-      {#if expandedReference === 'strftime'}
-        <div class="p-3 sm:p-5">
-          <div class="mb-3 text-xs text-ink-muted font-sans flex items-center justify-between">
-            <span>Pass these format codes to <code class="font-mono font-bold text-ink">strftime(date, '%format')</code> or <code class="font-mono font-bold text-ink">strptime(str, '%format')</code>:</span>
-            <span class="text-[10px] font-mono font-bold text-duck-dark">Click code to copy</span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
-            {#each STRFTIME_SPECIFIERS as spec (spec.code)}
-              <!-- svelte-ignore a11y_click_events_have_key_events -->
-              <!-- svelte-ignore a11y_no_static_element_interactions -->
-              <div
-                onclick={() => handleCopy(spec.code, `spec-${spec.code}`)}
-                class="p-2.5 border-2 border-ink bg-[#FFFDF8] hover:bg-duck-light hover:shadow-brutal-xs transition-all cursor-pointer flex items-center justify-between group"
-              >
-                <div class="min-w-0 pr-2 flex-1">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="px-1.5 py-0.5 bg-duck text-ink font-mono font-black text-xs border border-ink shrink-0">
-                      {spec.code}
-                    </span>
-                    <div class="text-xs font-bold text-ink overflow-x-auto whitespace-nowrap scrollbar-none flex-1" title={spec.meaning}>
-                      {spec.meaning}
-                    </div>
-                  </div>
-                  <div class="text-[10px] font-mono text-ink-muted mt-1 overflow-x-auto whitespace-nowrap scrollbar-none" title={spec.example}>
-                    Example: <span class="text-ink font-semibold">{spec.example}</span>
-                  </div>
-                </div>
-                <div class="shrink-0 text-ink-muted group-hover:text-ink">
-                  {#if copiedId === `spec-${spec.code}`}
-                    <Check size={14} class="text-emerald-600 stroke-[3]" />
-                  {:else}
-                    <Copy size={13} />
-                  {/if}
-                </div>
-              </div>
-            {/each}
-          </div>
-        </div>
-      {/if}
-
-      <!-- Expanded printf Table -->
-      {#if expandedReference === 'printf'}
-        <div class="p-3 sm:p-5">
-          <div class="mb-3 text-xs text-ink-muted font-sans flex items-center justify-between">
-            <span>Pass these format specifiers to <code class="font-mono font-bold text-ink">printf(format, args...)</code> or <code class="font-mono font-bold text-ink">format()</code>:</span>
-            <span class="text-[10px] font-mono font-bold text-duck-dark">Click code to copy</span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
-            {#each PRINTF_SPECIFIERS as spec (spec.code)}
-              <!-- svelte-ignore a11y_click_events_have_key_events -->
-              <!-- svelte-ignore a11y_no_static_element_interactions -->
-              <div
-                onclick={() => handleCopy(spec.code, `spec-${spec.code}`)}
-                class="p-2.5 border-2 border-ink bg-[#FFFDF8] hover:bg-duck-light hover:shadow-brutal-xs transition-all cursor-pointer flex items-center justify-between group"
-              >
-                <div class="min-w-0 pr-2 flex-1">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="px-1.5 py-0.5 bg-duck text-ink font-mono font-black text-xs border border-ink shrink-0">
-                      {spec.code}
-                    </span>
-                    <div class="text-xs font-bold text-ink overflow-x-auto whitespace-nowrap scrollbar-none flex-1" title={spec.meaning}>
-                      {spec.meaning}
-                    </div>
-                  </div>
-                  <div class="text-[10px] font-mono text-ink-muted mt-1 overflow-x-auto whitespace-nowrap scrollbar-none" title={spec.example}>
-                    {spec.example}
-                  </div>
-                </div>
-                <div class="shrink-0 text-ink-muted group-hover:text-ink">
-                  {#if copiedId === `spec-${spec.code}`}
-                    <Check size={14} class="text-emerald-600 stroke-[3]" />
-                  {:else}
-                    <Copy size={13} />
-                  {/if}
-                </div>
-              </div>
-            {/each}
-          </div>
-        </div>
-      {/if}
-
-      <!-- Expanded Regex Table -->
-      {#if expandedReference === 'regex'}
-        <div class="p-3 sm:p-5">
-          <div class="mb-3 text-xs text-ink-muted font-sans flex items-center justify-between">
-            <span>Patterns and flags used in <code class="font-mono font-bold text-ink">regexp_extract()</code>, <code class="font-mono font-bold text-ink">regexp_replace()</code>, and <code class="font-mono font-bold text-ink">regexp_matches()</code>:</span>
-            <span class="text-[10px] font-mono font-bold text-duck-dark">Click code to copy</span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
-            {#each REGEX_SPECIFIERS as spec (spec.code)}
-              <!-- svelte-ignore a11y_click_events_have_key_events -->
-              <!-- svelte-ignore a11y_no_static_element_interactions -->
-              <div
-                onclick={() => handleCopy(spec.code, `spec-${spec.code}`)}
-                class="p-2.5 border-2 border-ink bg-[#FFFDF8] hover:bg-duck-light hover:shadow-brutal-xs transition-all cursor-pointer flex items-center justify-between group"
-              >
-                <div class="min-w-0 pr-2 flex-1">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="px-1.5 py-0.5 bg-duck text-ink font-mono font-black text-xs border border-ink shrink-0">
-                      {spec.code}
-                    </span>
-                    <div class="text-xs font-bold text-ink overflow-x-auto whitespace-nowrap scrollbar-none flex-1" title={spec.meaning}>
-                      {spec.meaning}
-                    </div>
-                  </div>
-                  <div class="text-[10px] font-mono text-ink-muted mt-1 overflow-x-auto whitespace-nowrap scrollbar-none" title={spec.example}>
-                    {spec.example}
-                  </div>
-                </div>
-                <div class="shrink-0 text-ink-muted group-hover:text-ink">
-                  {#if copiedId === `spec-${spec.code}`}
-                    <Check size={14} class="text-emerald-600 stroke-[3]" />
-                  {:else}
-                    <Copy size={13} />
-                  {/if}
-                </div>
-              </div>
-            {/each}
-          </div>
-        </div>
-      {/if}
-
-      <!-- Expanded Data Types Table -->
-      {#if expandedReference === 'types'}
-        <div class="p-3 sm:p-5">
-          <div class="mb-3 text-xs text-ink-muted font-sans flex items-center justify-between">
-            <span>Native DuckDB data types for table schemas, <code class="font-mono font-bold text-ink">::TYPE</code> casts, and <code class="font-mono font-bold text-ink">TRY_CAST()</code>:</span>
-            <span class="text-[10px] font-mono font-bold text-duck-dark">Click type to copy</span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
-            {#each DUCKDB_DATA_TYPES as dt (dt.name)}
-              <!-- svelte-ignore a11y_click_events_have_key_events -->
-              <!-- svelte-ignore a11y_no_static_element_interactions -->
-              <div
-                onclick={() => handleCopy(dt.name, `type-${dt.name}`)}
-                class="p-2.5 border-2 border-ink bg-[#FFFDF8] hover:bg-duck-light hover:shadow-brutal-xs transition-all cursor-pointer flex items-center justify-between group"
-              >
-                <div class="min-w-0 pr-2 flex-1">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="px-1.5 py-0.5 bg-duck text-ink font-mono font-black text-xs border border-ink shrink-0">
-                      {dt.name}
-                    </span>
-                    {#if dt.storageSize}
-                      <span class="text-[10px] font-mono text-ink-muted shrink-0">
-                        ({dt.storageSize})
-                      </span>
-                    {/if}
-                  </div>
-                  <div class="text-xs text-ink font-medium mt-1 overflow-x-auto whitespace-nowrap scrollbar-none" title={dt.description}>
-                    {dt.description}
-                  </div>
-                  <div class="text-[10px] font-mono text-ink-muted mt-0.5 overflow-x-auto whitespace-nowrap scrollbar-none" title={dt.exampleValue}>
-                    Ex: <span class="text-ink font-semibold">{dt.exampleValue}</span>
-                  </div>
-                </div>
-                <div class="shrink-0 text-ink-muted group-hover:text-ink">
-                  {#if copiedId === `type-${dt.name}`}
-                    <Check size={14} class="text-emerald-600 stroke-[3]" />
-                  {:else}
-                    <Copy size={13} />
-                  {/if}
-                </div>
-              </div>
-            {/each}
-          </div>
-        </div>
-      {/if}
-
-      <!-- Expanded CLI & PRAGMA Table -->
-      {#if expandedReference === 'cli'}
-        <div class="p-3 sm:p-5">
-          <div class="mb-3 text-xs text-ink-muted font-sans flex items-center justify-between">
-            <span>Terminal dot-commands, engine pragmas, and execution settings:</span>
-            <span class="text-[10px] font-mono font-bold text-duck-dark">Click command to copy</span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
-            {#each DUCKDB_CLI_COMMANDS as cmd (cmd.command)}
-              <!-- svelte-ignore a11y_click_events_have_key_events -->
-              <!-- svelte-ignore a11y_no_static_element_interactions -->
-              <div
-                onclick={() => handleCopy(cmd.command, `cli-${cmd.command}`)}
-                class="p-2.5 border-2 border-ink bg-[#FFFDF8] hover:bg-duck-light hover:shadow-brutal-xs transition-all cursor-pointer flex items-center justify-between group"
-              >
-                <div class="min-w-0 pr-2 flex-1">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="px-1.5 py-0.5 bg-slate-900 text-duck font-mono font-black text-xs border border-ink shrink-0">
-                      {cmd.command}
-                    </span>
-                    <span class="text-[10px] font-mono px-1 border border-ink/20 bg-white text-ink-muted uppercase shrink-0">
-                      {cmd.category}
-                    </span>
-                  </div>
-                  <div class="text-xs text-ink font-medium mt-1 overflow-x-auto whitespace-nowrap scrollbar-none" title={cmd.description}>
-                    {cmd.description}
-                  </div>
-                  <div class="text-[10px] font-mono text-ink-muted mt-0.5 overflow-x-auto whitespace-nowrap scrollbar-none" title={cmd.example}>
-                    Usage: <span class="text-ink font-semibold">{cmd.example}</span>
-                  </div>
-                </div>
-                <div class="shrink-0 text-ink-muted group-hover:text-ink">
-                  {#if copiedId === `cli-${cmd.command}`}
-                    <Check size={14} class="text-emerald-600 stroke-[3]" />
-                  {:else}
-                    <Copy size={13} />
-                  {/if}
-                </div>
-              </div>
-            {/each}
-          </div>
-        </div>
-      {/if}
-
-      <!-- Expanded Extensions Table -->
-      {#if expandedReference === 'extensions'}
-        <div class="p-3 sm:p-5">
-          <div class="mb-3 text-xs text-ink-muted font-sans flex items-center justify-between">
-            <span>Official and community extensions for cloud lakes, GIS, vector search, and databases:</span>
-            <span class="text-[10px] font-mono font-bold text-duck-dark">Click install command to copy</span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
-            {#each DUCKDB_EXTENSIONS as ext (ext.name)}
-              <!-- svelte-ignore a11y_click_events_have_key_events -->
-              <!-- svelte-ignore a11y_no_static_element_interactions -->
-              <div
-                onclick={() => handleCopy(ext.installCommand, `ext-${ext.name}`)}
-                class="p-2.5 border-2 border-ink bg-[#FFFDF8] hover:bg-duck-light hover:shadow-brutal-xs transition-all cursor-pointer flex items-center justify-between group"
-              >
-                <div class="min-w-0 pr-2 flex-1">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="px-1.5 py-0.5 bg-duck text-ink font-mono font-black text-xs border border-ink shrink-0">
-                      {ext.name}
-                    </span>
-                    <span class="text-[10px] font-mono px-1 border border-ink/20 bg-white text-ink-muted uppercase shrink-0">
-                      {ext.category}
-                    </span>
-                  </div>
-                  <div class="text-xs text-ink font-medium mt-1 overflow-x-auto whitespace-nowrap scrollbar-none" title={ext.description}>
-                    {ext.description}
-                  </div>
-                  <div class="text-[10px] font-mono text-ink-muted mt-0.5 overflow-x-auto whitespace-nowrap scrollbar-none" title={ext.installCommand}>
-                    Install: <span class="text-ink font-semibold font-mono">{ext.installCommand}</span>
-                  </div>
-                </div>
-                <div class="shrink-0 text-ink-muted group-hover:text-ink">
-                  {#if copiedId === `ext-${ext.name}`}
-                    <Check size={14} class="text-emerald-600 stroke-[3]" />
-                  {:else}
-                    <Copy size={13} />
-                  {/if}
-                </div>
-              </div>
-            {/each}
-          </div>
-        </div>
+      {#if expandedReference}
+        <ReferenceDrawer
+          kind={expandedReference}
+          {copiedId}
+          onCopy={handleCopy}
+        />
       {/if}
     </div>
 

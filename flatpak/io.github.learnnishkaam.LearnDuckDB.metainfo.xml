@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.learnnishkaam.LearnDuckDB</id>
+  <name>Learn DuckDB</name>
+  <summary>Interactive SQL and DuckDB learning studio</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="io.github.learnnishkaam">
+    <name>Haider Ali Tariq</name>
+  </developer>
+  <description>
+    <p>
+      Learn DuckDB is an offline-first interactive SQL learning studio, query visualizer,
+      and DuckDB playground powered by DuckDB-Wasm.
+    </p>
+    <ul>
+      <li>151 hands-on SQL exercises across 18 structured modules with instant grading</li>
+      <li>Interactive SQL Query Visualizer showing step-by-step row flow, joins, grouping, and CTE pipelines</li>
+      <li>SQL Playground for querying local CSV, TSV, JSON, and Parquet files directly</li>
+      <li>Searchable DuckDB Cheat Sheet and Interactive SQL Mind Map</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.learnnishkaam.LearnDuckDB.desktop</launchable>
+  <url type="homepage">https://github.com/learnnishkaam/learn-duckdb</url>
+  <url type="bugtracker">https://github.com/learnnishkaam/learn-duckdb/issues</url>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="3.1.0" date="2026-12-13">
+      <description>
+        <p>Signed Linux Flatpak desktop app with custom frameless title bar, UI sound effects, Settings modal, stable-only in-app updater with live progress bar, and detailed CTE query visualization.</p>
+      </description>
+    </release>
+    <release version="3.0.0" date="2026-12-11">
+      <description>
+        <p>Svelte 5 rewrite with interactive SQL Query Visualizer, SQL Mind Map, and desktop support.</p>
+      </description>
+    </release>
+  </releases>
+</component>

@@ -59,3 +59,22 @@ local.properties
 fdroid-icon.png
 fdroid-server.pem
 config.yml
+
+# Tauri & Flatpak Build Artifacts and Signing Keys (NEVER commit private keys!)
+src-tauri/target/
+src-tauri/gen/schemas/
+*.key
+*.key.pub
+*.asc
+*.gpg
+*.sig
+*-credentials.txt
+flatpak-build/
+flatpak-repo/
+.flatpak-builder/
+flatpak/.flatpak-builder/
+flatpak/stage/
+flatpak/dist/
+*.flatpak
+*.AppImage
+*.exe

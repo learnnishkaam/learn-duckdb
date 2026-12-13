@@ -12,6 +12,9 @@ import '@fontsource/darker-grotesque/800.css';
 import '@fontsource/darker-grotesque/900.css';
 import App from './App.svelte';
 import './index.css';
+import { installTauriDesktopHandlers } from './utils/tauriDesktop';
+
+installTauriDesktopHandlers();
 
 const target = document.getElementById('root');
 if (target) {
