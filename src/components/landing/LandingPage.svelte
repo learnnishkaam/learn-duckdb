@@ -237,7 +237,7 @@ ORDER BY total_items DESC;`;
         <img src={logoUrl} alt="Learn DuckDB" class="w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0" />
         <span class="font-extrabold text-base sm:text-xl tracking-tight">Learn Duckdb</span>
         <span class="hidden xs:inline-block text-[10px] sm:text-[11px] font-mono font-bold bg-duck px-1.5 sm:px-2 py-0.5 border border-ink ml-0.5">
-          v3.2.0 WASM
+          v3.2.1 WASM
         </span>
       </div>
 

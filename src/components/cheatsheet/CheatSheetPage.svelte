@@ -291,7 +291,7 @@
         DuckDB Cheat Sheet
       </span>
       <span class="hidden sm:inline-block text-[10px] bg-duck px-1.5 py-0.2 font-mono font-bold border border-ink">
-        v3.2.0 Reference
+        v3.2.1 Reference
       </span>
     </div>
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Learn DuckDB App Icon">
   <title>Learn DuckDB App Icon</title>
-  <rect width="256" height="256" fill="#FFF000"/>
+  <rect width="256" height="256" rx="54" ry="54" fill="#FFF000"/>
   <!-- Centered Duck Head (Borderless) -->
   <circle cx="106" cy="128" r="56" fill="#18181B"/>
   <!-- Eye -->

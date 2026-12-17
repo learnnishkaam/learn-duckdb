@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/learnnishkaam/learn-duckdb/releases/latest"><img src="https://img.shields.io/badge/version-3.2.0-FFF000.svg?style=flat-square&labelColor=18181B&color=FFF000" alt="Version 3.2.0" /></a>
+  <a href="https://github.com/learnnishkaam/learn-duckdb/releases/latest"><img src="https://img.shields.io/badge/version-3.2.1-FFF000.svg?style=flat-square&labelColor=18181B&color=FFF000" alt="Version 3.2.1" /></a>
   <a href="https://svelte.dev"><img src="https://img.shields.io/badge/Svelte-5-FF3E00.svg?style=flat-square&labelColor=18181B" alt="Svelte 5" /></a>
   <a href="https://duckdb.org"><img src="https://img.shields.io/badge/engine-DuckDB--Wasm-FFF000.svg?style=flat-square&labelColor=18181B&color=FFF000" alt="DuckDB-Wasm" /></a>
   <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-5-3178C6.svg?style=flat-square&labelColor=18181B" alt="TypeScript 5" /></a>
@@ -224,7 +224,7 @@ npm install
 # 3. Start local development server
 npm run dev
 
-# 4. Run the test suite (147 tests across 20 files)
+# 4. Run the test suite (156 tests across 20 files)
 npm test
 
 # 5. Type-check and build for production

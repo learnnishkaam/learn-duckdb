@@ -2,7 +2,7 @@
 
 > Interactive browser-based SQL learning studio, live query visualizer, and DuckDB reference built with Svelte 5, DuckDB-Wasm, Tauri v2 (Linux Flatpak), and Capacitor Android.
 
-learn-duckdb (v3.2.0) is an open-source, client-side SQL studio and analytical reference. It runs `@duckdb/duckdb-wasm` inside a dedicated browser Web Worker and reads query results through Apache Arrow, with zero backend servers, zero accounts, and zero telemetry.
+learn-duckdb (v3.2.1) is an open-source, client-side SQL studio and analytical reference. It runs `@duckdb/duckdb-wasm` inside a dedicated browser Web Worker and reads query results through Apache Arrow, with zero backend servers, zero accounts, and zero telemetry.
 
 ## Quick Start & Access
 
@@ -47,7 +47,7 @@ learn-duckdb (v3.2.0) is an open-source, client-side SQL studio and analytical r
 6. **Settings, Sound Effects & Cross-Platform Delivery**:
    - Hosted on GitHub Pages via `.github/workflows/deploy-pages.yml`.
    - Packaged as a GPG-signed Linux Flatpak (`io.github.learnnishkaam.LearnDuckDB`, Tauri v2 + GNOME 51 runtime) via `.github/workflows/flatpak-build.yml` with a custom frameless title bar, native canvas zoom routing, host browser link handling, native Linux audio playback (`paplay`/`pw-play`), Settings modal (sound toggle + 0–100% intensity slider), and a stable-only in-app updater with bottom-right notifications and live download/install progress bars.
-   - Packaged as an offline-ready Android APK (`app.learnduckdb`, Capacitor 8) via `.github/workflows/ci.yml` with Android 12+ splash screen support, borderless adaptive icons, WebView swipe-back navigation, Fastlane metadata, and an F-Droid recipe (`fdroid/app.learnduckdb.yml`).
+   - Packaged as an offline-ready Android APK (`app.learnduckdb`, Capacitor 8) via `.github/workflows/ci.yml` with Android 12+ splash screen support, rounded app icons and adaptive icons, WebView swipe-back navigation, Fastlane metadata, and an F-Droid recipe (`fdroid/app.learnduckdb.yml`).
 
 ## Curriculum Modules (19 Modules, 167 Exercises)
 

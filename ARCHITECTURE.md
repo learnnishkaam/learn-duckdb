@@ -1,6 +1,6 @@
 # Architecture & Repository Structure
 
-Learn DuckDB v3.2.0 is a client-only Svelte 5 + TypeScript web application packaged for GitHub Pages, Linux Desktop (Tauri v2 + signed Flatpak), and Android (Capacitor 8). Every SQL query runs locally inside a browser Web Worker using `@duckdb/duckdb-wasm` and returns typed Apache Arrow batches.
+Learn DuckDB v3.2.1 is a client-only Svelte 5 + TypeScript web application packaged for GitHub Pages, Linux Desktop (Tauri v2 + signed Flatpak), and Android (Capacitor 8). Every SQL query runs locally inside a browser Web Worker using `@duckdb/duckdb-wasm` and returns typed Apache Arrow batches.
 
 ## High-Level System Flow
 
@@ -49,18 +49,18 @@ learn-duckdb/
 │       └── flatpak-build.yml   # Tauri v2 + GPG-signed Flatpak bundle build and release attachment
 ├── android/                    # Capacitor 8 Android project (applicationId: app.learnduckdb)
 │   └── app/
-│       ├── build.gradle        # versionCode 19, versionName "3.2.0", F-Droid dependenciesInfo disabled
+│       ├── build.gradle        # versionCode 20, versionName "3.2.1", F-Droid dependenciesInfo disabled
 │       └── src/main/
 │           ├── AndroidManifest.xml
 │           ├── java/app/learnduckdb/MainActivity.java   # Edge-to-edge + WebView swipe-back handler
 │           └── res/
 │               ├── drawable/          # splash_screen.xml, splash_icon.png, legacy splash.png
 │               ├── drawable-{port,land}-*/splash.png
-│               ├── mipmap-*/          # Borderless launcher icons (ic_launcher*, adaptive foreground)
+│               ├── mipmap-*/          # Rounded app launcher icons (ic_launcher*, adaptive foreground)
 │               └── values/            # strings.xml, styles.xml (Android 12+ SplashScreen), colors
 ├── branding/
 │   ├── logo-master.svg         # Source Neo-Brutalist badge master SVG
-│   └── export/                 # Color, monochrome, borderless app-icon, favicon, and PWA exports
+│   └── export/                 # Color, monochrome, rounded app-icon, favicon, and PWA exports
 ├── fastlane/
 │   └── metadata/android/en-US/ # F-Droid store listing: title, descriptions, icon, screenshots, changelogs
 ├── fdroid/
@@ -72,7 +72,7 @@ learn-duckdb/
 ├── public/                     # Static web assets copied to dist/ (logo.svg, favicons, icons, og-image, sounds/*.ogg)
 ├── src/                        # Svelte 5 + TypeScript application source
 ├── src-tauri/                  # Tauri v2 Linux desktop shell (frameless window, zoom guard, sound, Flatpak updater)
-├── tests/                      # Vitest test suites (20 files, 147 tests)
+├── tests/                      # Vitest test suites (20 files, 156 tests)
 ├── capacitor.config.ts         # Capacitor config (appId: app.learnduckdb, webDir: dist)
 ├── index.html                  # App shell, meta tags, and initial #FFF000 loading splash card
 ├── install.sh                  # Interactive Linux Flatpak installer (--user or --system scope)
@@ -96,10 +96,10 @@ learn-duckdb/
 
 ### Feature Components (`src/components/`)
 - **`landing/`**
-  - `LandingPage.svelte` — Hero, live in-browser SQL sandbox preview, warehouse parity highlights, and 18-module syllabus browser.
+  - `LandingPage.svelte` — Hero, live in-browser SQL sandbox preview, warehouse parity highlights, and 19-module syllabus browser.
 - **`studio/`**
   - `StudioLayout.svelte` — Main guided practice workspace with exercise state, `localStorage` persistence (completed IDs, version tracking, hints, drafts), keyboard shortcuts, and Results / Visualize tabs.
-  - `CurriculumSidebar.svelte` — Searchable 18-module syllabus drawer with progress counters and smooth module scroll handling.
+  - `CurriculumSidebar.svelte` — Searchable 19-module syllabus drawer with progress counters and smooth module scroll handling.
   - `SqlEditor.svelte` — Studio editor wrapper around CodeMirror 6 with Run, Check Answer, Format, Hint, and Reset controls.
   - `ResultsTable.svelte` — Typed Arrow result grid with column type badges (`BIGINT`, `STRUCT`, `LIST`, etc.), row counter, and JSON/nested-object modal inspector with clipboard copy.
   - `SchemaExplorer.svelte` — Expandable table/column/PK tree with one-click row previews.
@@ -109,7 +109,7 @@ learn-duckdb/
   - `QueryVisualizer.svelte` — Orchestrates debounced SQL tracing via an injected `getRunner`, step playback (`Start`, `Play/Pause`/`Rewind`, step back/forward, `End`), and `FullscreenFrame` (`Escape` exit + mobile `100dvh`).
   - `PipelineBar.svelte` — Two-row CTE pipeline + clause execution order strip (`FROM -> JOIN -> WHERE -> GROUP BY -> SELECT -> LIMIT`).
   - `SceneCanvas.svelte`, `SceneNodeItem.svelte`, `SceneLinksLayer.svelte`, `sceneCanvas.css` — Interactive HTML + SVG canvas rendering source slabs, joined rows, grouped buckets, DuckDB plan operators, and Bezier lineage cords on top of the shared camera primitives.
-  - `tracer/` — Co-located SQL trace engine: `types.ts`, `sqlScanner.ts` (single canonical SQL tokenizer), `sqlParser.ts`, `dbHelpers.ts`, `traceSelect.ts`, `traceCte.ts`, `traceDmlAndExplain.ts`, `index.ts`.
+  - `tracer/` — Co-located SQL trace engine: `types.ts`, `sqlScanner.ts` (single canonical SQL tokenizer), `sqlParser.ts`, `dbHelpers.ts`, `traceSelect.ts`, `traceCte.ts`, `traceDml.ts`, `tracePivot.ts`, `traceSetOps.ts`, `traceScalarAndMeta.ts`, `traceFallback.ts`, `index.ts`.
   - `scene/` — Pure layout compiler and tween engine: `types.ts` (discriminated `SceneNode` union), `measure.ts`, `compileScene.ts`, `animator.ts` (`SceneAnimator`), `index.ts`.
 - **`mindmap/`** (co-located SQL & DuckDB Mind Map)
   - `SqlMindMap.svelte` — Thin state coordinator wrapped in `FullscreenFrame`.
@@ -149,7 +149,7 @@ learn-duckdb/
 
 ## Testing & CI Pipeline (`tests/`, `.github/workflows/`)
 
-`npm test` runs **20 Vitest suites (147 tests)**:
+`npm test` runs **20 Vitest suites (156 tests)**:
 - **Live DuckDB verification:** `verify_all_exercises.test.ts` runs all 167 canonical exercise solutions against real DuckDB; `verify_cheatsheet_examples.test.ts` runs every cheat sheet example; `jsonBigint.test.ts`, `playgroundIsolation.test.ts`, `queryTracer.test.ts`, and `validator.test.ts` verify Arrow types, isolation, tracing, and grading.
 - **Unit & layout tests:** `canvasCamera.test.ts`, `sqlScanner.test.ts`, `sceneAnimator.test.ts`, `sqlMindMap.test.ts`, `sqlFormatter.test.ts`, `sqlCodeBlock.test.ts`, `brandIcons.test.ts`, `cheatsheet.test.ts`, `curriculum.test.ts`, `database.test.ts`, `storage.test.ts`, `updater.test.ts`.
 - **Packaging & hygiene checks:** `appSanity.test.ts` verifies Capacitor config, Android manifest/icons/splash screens, version badges, logo asset bundling, and routing invariants; `antiSlop.test.ts` enforces repository code quality rules.

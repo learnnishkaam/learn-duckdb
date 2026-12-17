@@ -25,6 +25,11 @@
   <url type="bugtracker">https://github.com/learnnishkaam/learn-duckdb/issues</url>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="3.2.1" date="2026-12-17">
+      <description>
+        <p>Refreshed app icons across web, Linux desktop, and Android with smooth Android-style rounded corners and updated repository documentation.</p>
+      </description>
+    </release>
     <release version="3.2.0" date="2026-12-14">
       <description>
         <p>Full interactive SQL Query Visualizer animation for PIVOT, UNPIVOT, set operations, metadata profiling, WINDOW/QUALIFY, GROUP BY ALL, LATERAL/ASOF/SEMI/ANTI joins, and scalar queries; added 16 new exercises including Module 19 (DuckDB Superpowers) for 167 exercises across 19 modules.</p>
