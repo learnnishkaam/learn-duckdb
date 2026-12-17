@@ -1,0 +1,2 @@
+- Updated app icons across web, Linux desktop, and Android with smooth Android-style rounded corners.
+- Refreshed repository documentation (README, ARCHITECTURE, and llms.txt) to reflect all 19 modules, 156 passing tests, and the expanded query visualizer tracer architecture.
